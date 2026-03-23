@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학생도감 - 우리반 친구들을 발견하세요!</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#F8F9FC;--bg-card:#FFFFFF;--bg-sidebar:#FFFFFF;--bg-hover:#F1F3F9;
+  --red:#E3350D;--red-light:#FFF0ED;--red-lighter:#FFF8F6;
+  --blue:#3B5CA8;--blue-light:#EBF0FA;
+  --yellow:#FFCB05;--yellow-light:#FFF9E0;
+  --gold:#D4A842;--gold-light:#FDF6E3;
+  --green:#2E8B57;--green-light:#E8F5EE;
+  --pink:#E85D8A;--pink-light:#FDF0F4;
+  --orange:#E8842E;--orange-light:#FFF3E8;
+  --purple:#7B5EA7;--purple-light:#F3EFF8;
+  --text:#1a1a2e;--text-sub:#4a5568;--text-muted:#9ca3af;
+  --border:#e5e7eb;--border-light:#f3f4f6;
+  --shadow:0 2px 8px rgba(0,0,0,0.06);--shadow-lg:0 8px 24px rgba(0,0,0,0.1);
+}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+
+/* === SIDEBAR === */
+.sidebar{width:230px;min-height:100vh;background:var(--bg-sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;}
+.sidebar-logo{padding:22px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.pokeball{width:40px;height:40px;border-radius:50%;position:relative;overflow:hidden;border:3px solid #1a1a2e;flex-shrink:0;}
+.pokeball-top{height:50%;background:var(--red);}.pokeball-bottom{height:50%;background:#fff;}
+.pokeball-line{position:absolute;top:50%;left:0;right:0;height:3px;background:#1a1a2e;transform:translateY(-50%);z-index:2;}
+.pokeball-btn{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #1a1a2e;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;}
+.logo-text{font-family:'Black Han Sans',sans-serif;font-size:20px;color:var(--red);letter-spacing:-0.5px;}
+.logo-sub{font-size:10px;color:var(--text-muted);margin-top:1px;}
+.sidebar-nav{padding:8px 10px;flex:1;display:flex;flex-direction:column;gap:2px;}
+.nav-section{font-size:11px;font-weight:700;color:var(--text-muted);padding:16px 14px 6px;letter-spacing:0.5px;display:flex;align-items:center;gap:6px;}
+.nav-section::after{content:'';flex:1;height:1px;background:var(--border);}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;transition:all .2s;color:var(--text-sub);font-size:13px;font-weight:500;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:var(--bg-hover);color:var(--text);}
+.nav-item.active{background:var(--red-light);color:var(--red);font-weight:700;}
+.nav-icon{width:20px;text-align:center;font-size:15px;}
+.sidebar-footer{padding:14px 18px;border-top:1px solid var(--border);font-size:10px;color:var(--text-muted);}
+
+/* === MAIN === */
+.main{margin-left:230px;flex:1;min-height:100vh;padding:24px 32px;}
+.page{display:none;}.page.active{display:block;}
+.page-title{font-family:'Black Han Sans',sans-serif;font-size:24px;color:var(--text);margin-bottom:6px;}
+.page-subtitle{color:var(--text-sub);font-size:13px;margin-bottom:20px;}
+
+/* === POKEDEX DEVICE FRAME === */
+.dex-device{background:var(--bg-card);border:2px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);}
+.dex-topbar{background:var(--red);padding:12px 20px;display:flex;align-items:center;gap:12px;}
+.dex-led{display:flex;gap:6px;align-items:center;}
+.dex-led-big{width:16px;height:16px;border-radius:50%;background:#5bcefa;border:2px solid rgba(255,255,255,0.3);box-shadow:0 0 8px rgba(91,206,250,0.5);}
+.dex-led-sm{width:8px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,0.3);}
+.dex-led-r{background:#ff6b6b;}.dex-led-y{background:var(--yellow);}.dex-led-g{background:var(--green);}
+.dex-title{font-family:'Black Han Sans',sans-serif;color:#fff;font-size:16px;letter-spacing:0.5px;margin-left:8px;}
+.dex-stats{margin-left:auto;display:flex;gap:16px;font-size:11px;color:rgba(255,255,255,0.85);font-weight:500;}
+.dex-stats span{display:flex;align-items:center;gap:4px;}
+.dex-stats strong{color:#fff;font-weight:700;}
+.dex-body{display:flex;}
+
+/* Left panel - mini card grid */
+.dex-left{width:400px;border-right:2px solid var(--border);display:flex;flex-direction:column;background:#fafbfd;}
+.dex-filter{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.dex-filter select{flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:11px;font-family:'Noto Sans KR',sans-serif;background:#fff;color:var(--text);cursor:pointer;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;}
+.dex-filter-label{font-size:11px;color:var(--text-muted);font-weight:600;white-space:nowrap;}
+.dex-grid{overflow-y:auto;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-content:start;max-height:592px;}
+.mini-card{background:#fff;border:2px solid var(--border);border-radius:10px;padding:10px 6px 8px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:visible;height:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.mini-card:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:var(--shadow);}
+.mini-card.selected{border-color:var(--red);background:var(--red-light);box-shadow:0 0 0 2px rgba(227,53,13,0.15);}
+.mini-card-accent{height:4px;position:absolute;top:0;left:0;right:0;}
+.mini-card.evo-basic .mini-card-accent{background:var(--text-muted);}
+.mini-card.evo-first .mini-card-accent{background:var(--blue);}
+.mini-card.evo-full .mini-card-accent{background:linear-gradient(90deg,var(--gold),#e8c94a);}
+.mini-card.evo-full .mini-card-accent::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:shine 2.5s ease-in-out infinite;}
+.mini-card-stars{font-size:9px;margin-top:4px;margin-bottom:4px;}
+.mini-card.evo-basic .mini-card-stars{color:var(--text-muted);}
+.mini-card.evo-first .mini-card-stars{color:var(--blue);}
+.mini-card.evo-full .mini-card-stars{color:var(--gold);}
+.mini-card-avatar{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;font-family:'Black Han Sans',sans-serif;border:2px solid;margin-bottom:4px;}
+.mini-card.evo-basic .mini-card-avatar{background:#f3f4f6;color:var(--text-muted);border-color:#d1d5db;}
+.mini-card.evo-first .mini-card-avatar{background:var(--blue-light);color:var(--blue);border-color:var(--blue);}
+.mini-card.evo-full .mini-card-avatar{background:var(--gold-light);color:var(--gold);border-color:var(--gold);}
+.mini-card-name{font-size:11px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mini-card-type{font-size:9px;color:var(--text-muted);margin-bottom:4px;}
+.mini-card-dots{display:flex;gap:3px;justify-content:center;}
+.mini-card-dots .mc-dot{width:6px;height:6px;border-radius:50%;background:var(--border);}
+.mini-card-dots .mc-dot.filled{background:var(--green);}
+.mini-card.incomplete{opacity:0.45;}
+
+/* === AI COMMENT === */
+.ai-comment{background:linear-gradient(135deg,#f0f4ff,#faf0ff);border:1px solid #d8d0f0;border-radius:12px;padding:14px 16px;margin-top:12px;font-size:12px;line-height:1.7;color:var(--text-sub);}
+.ai-comment-title{font-weight:700;color:var(--purple);margin-bottom:6px;display:flex;align-items:center;gap:6px;font-size:13px;}
+.ai-comment-item{display:flex;gap:8px;padding:4px 0;}
+.ai-comment-item::before{content:'•';color:var(--purple);font-weight:700;}
+.ai-warning{display:flex;align-items:center;gap:6px;margin-top:8px;padding:8px 12px;background:var(--orange-light);border-radius:8px;font-size:11px;color:#9a5c1a;font-weight:500;}
+.ai-badge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:12px;letter-spacing:0.5px;}
+.ai-insight{background:linear-gradient(135deg,#f0f4ff,#faf0ff);border:1px solid #d8d0f0;border-radius:10px;padding:12px 14px;margin-top:6px;}
+.ai-insight-item{font-size:12px;color:var(--text-sub);padding:3px 0;display:flex;gap:6px;}
+.ai-insight-item::before{content:'💡';font-size:11px;}
+
+/* === RELATION EXPLAINER === */
+.rel-explainer{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden;}
+.rel-explainer-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text);}
+.rel-explainer-header:hover{background:var(--bg-hover);}
+.rel-explainer-toggle{font-size:11px;color:var(--text-muted);font-weight:500;}
+.rel-explainer-body{padding:0 16px 14px;font-size:12px;line-height:1.7;color:var(--text-sub);display:none;}
+.rel-explainer-body.open{display:block;}
+.rel-explain-section{margin-bottom:10px;}
+.rel-explain-section strong{color:var(--text);display:flex;align-items:center;gap:4px;margin-bottom:4px;font-size:12px;}
+.rel-explain-example{background:var(--bg);padding:6px 10px;border-radius:6px;font-size:11px;color:var(--text-muted);margin-top:4px;}
+
+/* === PROFESSOR BANNER === */
+.prof-banner{display:flex;align-items:flex-end;gap:16px;margin-bottom:16px;padding:0 4px;}
+.prof-char{flex-shrink:0;position:relative;}
+.prof-bubble{background:var(--bg-card);border:2px solid var(--border);border-radius:16px 16px 16px 4px;padding:14px 18px;box-shadow:var(--shadow);flex:1;position:relative;font-size:13px;line-height:1.6;color:var(--text);}
+.prof-bubble::before{content:'';position:absolute;bottom:8px;left:-10px;width:0;height:0;border:6px solid transparent;border-right-color:var(--border);}
+.prof-bubble::after{content:'';position:absolute;bottom:9px;left:-7px;width:0;height:0;border:5px solid transparent;border-right-color:var(--bg-card);}
+.prof-name{font-family:'Black Han Sans',sans-serif;font-size:13px;color:var(--red);margin-bottom:4px;}
+.prof-msg{color:var(--text-sub);font-size:13px;}
+.prof-msg strong{color:var(--text);font-weight:700;}
+
+/* === CHARACTER CREATOR === */
+.cc-wrap{display:flex;gap:24px;align-items:flex-start;}
+.cc-preview{background:var(--bg-card);border:2px solid var(--border);border-radius:20px;padding:32px 40px;text-align:center;box-shadow:var(--shadow-lg);flex-shrink:0;position:relative;overflow:hidden;}
+.cc-preview::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:var(--red);}
+.cc-preview-label{font-size:11px;color:var(--text-muted);margin-top:16px;font-weight:600;}
+.cc-preview-name{font-family:'Black Han Sans',sans-serif;font-size:18px;margin-top:4px;}
+.cc-panel{flex:1;display:flex;flex-direction:column;gap:16px;}
+.cc-section{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);}
+.cc-section-title{font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.cc-options{display:flex;gap:6px;flex-wrap:wrap;}
+.cc-opt{padding:6px 14px;border-radius:8px;border:2px solid var(--border);background:#fff;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'Noto Sans KR',sans-serif;color:var(--text-sub);}
+.cc-opt:hover{border-color:var(--text-muted);}
+.cc-opt.active{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.cc-colors{display:flex;gap:8px;flex-wrap:wrap;}
+.cc-color{width:28px;height:28px;border-radius:50%;border:3px solid var(--border);cursor:pointer;transition:all .15s;}
+.cc-color:hover{transform:scale(1.15);}
+.cc-color.active{border-color:var(--red);box-shadow:0 0 0 2px rgba(227,53,13,0.25);transform:scale(1.15);}
+
+/* Pixel character avatar */
+.pixel-char{image-rendering:pixelated;display:inline-block;position:relative;}
+.pixel-char canvas{image-rendering:pixelated;}
+
+/* Right panel - detail / dashboard */
+.dex-right{flex:1;padding:24px 28px;overflow-y:auto;position:relative;display:flex;flex-direction:column;}
+
+/* Dashboard default state */
+.dex-dashboard{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:20px;}
+.dex-dash-title{font-family:'Black Han Sans',sans-serif;font-size:20px;color:var(--text);text-align:center;}
+.dex-dash-sub{font-size:13px;color:var(--text-sub);text-align:center;}
+.dex-dash-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px;}
+.dex-stat-card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;position:relative;overflow:hidden;}
+.dex-stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.dex-stat-card:nth-child(1)::before{background:var(--red);}
+.dex-stat-card:nth-child(2)::before{background:var(--blue);}
+.dex-stat-card:nth-child(3)::before{background:var(--gold);}
+.dex-stat-card:nth-child(4)::before{background:var(--orange);}
+.dex-stat-icon{font-size:24px;margin-bottom:6px;}
+.dex-stat-value{font-family:'Black Han Sans',sans-serif;font-size:28px;margin-bottom:2px;}
+.dex-stat-card:nth-child(1) .dex-stat-value{color:var(--red);}
+.dex-stat-card:nth-child(2) .dex-stat-value{color:var(--blue);}
+.dex-stat-card:nth-child(3) .dex-stat-value{color:var(--gold);}
+.dex-stat-card:nth-child(4) .dex-stat-value{color:var(--orange);}
+.dex-stat-label{font-size:11px;color:var(--text-sub);}
+.dex-dash-cta{font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:6px;margin-top:8px;}
+
+/* Detail card frame */
+.dex-card-frame{background:var(--bg-card);border:2px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);flex:1;display:none;flex-direction:column;}
+.dex-card-frame.show{display:flex;}
+.dex-card-accent-bar{height:6px;width:100%;}
+.dex-card-frame.evo-basic .dex-card-accent-bar{background:var(--text-muted);}
+.dex-card-frame.evo-first .dex-card-accent-bar{background:linear-gradient(90deg,var(--blue),#5a7ec4);}
+.dex-card-frame.evo-full .dex-card-accent-bar{background:linear-gradient(90deg,var(--gold),#e8c94a);position:relative;overflow:hidden;}
+.dex-card-frame.evo-full .dex-card-accent-bar::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent);animation:shine 2.5s ease-in-out infinite;}
+.dex-card-inner{padding:24px 28px;overflow-y:auto;flex:1;}
+.dex-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-muted);gap:12px;}
+.dex-empty-icon{font-size:48px;opacity:0.4;}
+.dex-empty-text{font-size:14px;}
+.dex-detail{display:none;}
+.dex-detail.show{display:block;}
+.dex-avatar-wrap{text-align:center;margin-bottom:16px;}
+.dex-avatar{width:80px;height:80px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;font-family:'Black Han Sans',sans-serif;border:4px solid;margin-bottom:12px;position:relative;}
+.dex-avatar.evo-basic{background:#f3f4f6;color:var(--text-muted);border-color:var(--text-muted);}
+.dex-avatar.evo-first{background:var(--blue-light);color:var(--blue);border-color:var(--blue);}
+.dex-avatar.evo-full{background:var(--gold-light);color:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,168,66,0.2);}
+.dex-avatar.evo-full::after{content:'✦';position:absolute;top:-4px;right:-4px;font-size:16px;color:var(--yellow);animation:sparkle 2s ease-in-out infinite;}
+@keyframes sparkle{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.7);}}
+.dex-name{font-family:'Black Han Sans',sans-serif;font-size:24px;text-align:center;}
+.dex-meta{text-align:center;margin:6px 0 16px;font-size:12px;color:var(--text-sub);display:flex;justify-content:center;gap:12px;align-items:center;}
+.dex-evo-badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-block;}
+.dex-evo-badge.evo-basic{background:#f3f4f6;color:var(--text-muted);}
+.dex-evo-badge.evo-first{background:var(--blue-light);color:var(--blue);}
+.dex-evo-badge.evo-full{background:var(--gold-light);color:var(--gold);}
+.dex-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}
+.tag{font-size:11px;padding:4px 10px;border-radius:6px;font-weight:600;}
+.tag-mbti{background:var(--blue-light);color:var(--blue);}
+.tag-aura-purple{background:var(--purple-light);color:var(--purple);}
+.tag-aura-blue{background:var(--blue-light);color:var(--blue);}
+.tag-aura-pink{background:var(--pink-light);color:var(--pink);}
+.tag-aura-green{background:var(--green-light);color:var(--green);}
+.tag-aura-orange{background:var(--orange-light);color:var(--orange);}
+.tag-aura-yellow{background:var(--yellow-light);color:#b8960a;}
+.tag-none{background:#f3f4f6;color:var(--text-muted);}
+.dex-dots{display:flex;gap:5px;justify-content:center;margin-bottom:20px;}
+.dex-dot{width:12px;height:12px;border-radius:50%;background:var(--border);}
+.dex-dot.filled{background:var(--green);box-shadow:0 0 4px rgba(46,139,87,0.3);}
+.dex-section{font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;gap:6px;}
+.dex-test-list{display:flex;flex-direction:column;gap:5px;}
+.dex-test-item{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--bg);border-radius:8px;font-size:13px;}
+.dex-test-item a{color:var(--blue);text-decoration:none;font-size:11px;font-weight:600;}
+.dex-test-item a:hover{text-decoration:underline;}
+.dex-test-source{font-size:10px;color:var(--text-muted);}
+.memo-area{width:100%;min-height:70px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:13px;resize:vertical;margin-bottom:10px;}
+.memo-area:focus{outline:none;border-color:var(--red);}
+
+/* === BUTTONS === */
+.btn{padding:9px 18px;border-radius:10px;border:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px;justify-content:center;}
+.btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#c42e0b;transform:translateY(-1px);box-shadow:0 4px 12px rgba(227,53,13,0.3);}
+.btn-outline{background:#fff;border:1px solid var(--border);color:var(--text);}.btn-outline:hover{background:var(--bg-hover);}
+.btn-sm{padding:6px 12px;font-size:11px;border-radius:8px;}
+.btn-disabled{background:var(--border-light);color:var(--text-muted);cursor:not-allowed;pointer-events:none;}
+
+/* === TEST SEND === */
+.qr-compact{background:linear-gradient(135deg,var(--red-lighter),var(--yellow-light));border:1px solid #fde2d2;border-radius:14px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;}
+.qr-compact-icon{font-size:28px;}
+.qr-compact-info{flex:1;}
+.qr-compact-info h4{font-size:14px;font-weight:700;margin-bottom:2px;}
+.qr-compact-info p{font-size:11px;color:var(--text-sub);}
+.token-badge{font-family:'Black Han Sans',monospace;font-size:14px;color:var(--red);letter-spacing:2px;background:#fff;border:2px dashed var(--red);border-radius:6px;padding:4px 12px;}
+.qr-compact-actions{display:flex;gap:6px;}
+.search-bar{display:flex;gap:8px;margin-bottom:14px;}
+.search-input{flex:1;padding:10px 16px;border:2px solid var(--border);border-radius:12px;font-size:13px;font-family:'Noto Sans KR',sans-serif;color:var(--text);background:var(--bg-card);}
+.search-input:focus{outline:none;border-color:var(--red);}
+.search-input::placeholder{color:var(--text-muted);}
+.filters{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+.filter-btn{padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:#fff;color:var(--text-sub);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif;}
+.filter-btn.active,.filter-btn:hover{background:var(--red);border-color:var(--red);color:#fff;}
+.test-send-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
+.test-send-card{background:var(--bg-card);border:2px solid var(--border);border-radius:14px;padding:18px;transition:all .2s;position:relative;overflow:hidden;box-shadow:var(--shadow);}
+.test-send-card:hover{border-color:var(--red);box-shadow:var(--shadow-lg);}
+.test-send-card.coming-soon{opacity:.5;pointer-events:none;}
+.coming-badge{position:absolute;top:10px;right:10px;background:var(--text-muted);color:#fff;font-size:8px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:1px;}
+.tsc-icon{font-size:32px;margin-bottom:10px;}
+.tsc-name{font-size:14px;font-weight:700;margin-bottom:3px;}
+.tsc-meta{font-size:11px;color:var(--text-muted);margin-bottom:3px;}
+.tsc-time{font-size:11px;color:var(--text-sub);margin-bottom:10px;}
+.tsc-cat{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:5px;margin-bottom:8px;}
+.cat-personality{background:var(--pink-light);color:var(--pink);}
+.cat-fun{background:var(--yellow-light);color:#b8960a;}
+.cat-relation{background:var(--green-light);color:var(--green);}
+.cat-learning{background:#f3f4f6;color:var(--text-muted);}
+.tsc-desc{font-size:11px;color:var(--text-sub);margin-bottom:12px;}
+.tsc-actions{display:flex;gap:6px;}
+
+/* === SEND MODAL === */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg-card);border-radius:18px;width:440px;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+.modal-header{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between;}
+.modal-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text-sub);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--bg-hover);}
+.modal-name{font-size:18px;font-weight:700;}
+.modal-body{padding:16px 24px 24px;}
+.radio-group{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px;}
+.radio-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:10px;cursor:pointer;border:2px solid transparent;transition:all .2s;}
+.radio-item:hover{border-color:var(--border);}
+.radio-item.selected{border-color:var(--red);background:var(--red-light);}
+.radio-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.radio-item.selected .radio-dot{border-color:var(--red);}
+.radio-item.selected .radio-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--red);}
+.modal-section-title{font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;margin:14px 0 8px;}
+
+/* === RELATION MAP === */
+.notice-banner{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--orange-light);border:1px solid #fcd6b0;border-radius:10px;margin-bottom:16px;font-size:12px;color:#9a5c1a;font-weight:500;}
+.rel-tabs{display:flex;gap:4px;margin-bottom:16px;}
+.rel-tab{padding:8px 18px;border-radius:20px;border:1px solid var(--border);background:#fff;color:var(--text-sub);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif;}
+.rel-tab.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.graph-container{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px;display:flex;justify-content:center;box-shadow:var(--shadow);}
+.graph-container svg{max-width:100%;}
+.legend{display:flex;gap:20px;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--text-sub);box-shadow:var(--shadow);flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:5px;}
+.graph-tooltip{position:absolute;background:#fff;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:600;color:var(--text);pointer-events:none;z-index:500;display:none;box-shadow:var(--shadow);}
+
+/* === SETTINGS PANEL === */
+.settings-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow);}
+.settings-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+.settings-row:last-child{margin-bottom:0;}
+.settings-label{font-size:13px;font-weight:600;min-width:70px;}
+.settings-input{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:12px;width:70px;text-align:center;}
+.settings-input:focus{outline:none;border-color:var(--red);}
+select.settings-input{width:auto;min-width:120px;cursor:pointer;-webkit-appearance:none;padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-color:var(--bg);}
+.toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.toggle{width:38px;height:20px;background:var(--border);border-radius:11px;position:relative;cursor:pointer;transition:all .3s;flex-shrink:0;}
+.toggle.on{background:var(--red);}
+.toggle::after{content:'';width:14px;height:14px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:all .3s;box-shadow:0 1px 3px rgba(0,0,0,0.15);}
+.toggle.on::after{left:21px;}
+.toggle-label{font-size:12px;color:var(--text-sub);}
+
+/* === GROUP === */
+.group-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.group-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);}
+.group-card-header{padding:12px 16px;font-weight:700;font-size:13px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.group-card-body{padding:10px 16px;}
+.group-member{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;}
+.mini-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border:2px solid var(--border);background:var(--bg);}
+.gc-1 .group-card-header{background:var(--red-light);}
+.gc-2 .group-card-header{background:var(--blue-light);}
+.gc-3 .group-card-header{background:var(--gold-light);}
+.gc-4 .group-card-header{background:var(--green-light);}
+
+/* === CLASSROOM === */
+.classroom{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-top:12px;box-shadow:var(--shadow);}
+.blackboard{background:linear-gradient(135deg,#2d6b46,#1f5435);border:3px solid #3d7d58;border-radius:8px;padding:12px;text-align:center;font-size:14px;font-weight:600;color:#b8e0c8;margin-bottom:24px;letter-spacing:3px;font-family:'Black Han Sans',sans-serif;}
+.seat-grid{display:grid;gap:8px;justify-content:center;}
+.seat{background:var(--bg);border:2px solid var(--border);border-radius:8px;padding:8px;text-align:center;min-width:80px;transition:all .2s;font-size:12px;}
+.seat:hover{border-color:var(--red);background:var(--red-light);}
+.seat-name{font-weight:600;margin-bottom:1px;}
+.seat-type{font-size:10px;color:var(--text-muted);}
+.seat.empty{opacity:.3;}
+
+/* === MANITO === */
+.manito-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:14px;}
+.manito-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);}
+.manito-arrow{color:var(--red);font-size:20px;font-weight:900;font-family:'Black Han Sans',sans-serif;}
+.manito-notice{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--blue-light);border:1px solid #c5d4f0;border-radius:10px;font-size:12px;color:var(--blue);font-weight:500;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="pokeball"><div class="pokeball-top"></div><div class="pokeball-bottom"></div><div class="pokeball-line"></div><div class="pokeball-btn"></div></div>
+    <div><div class="logo-text">학생도감</div><div class="logo-sub">선생님 전용</div></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">📖 도감 영역</div>
+    <button class="nav-item" data-page="charcreator"><span class="nav-icon">🎨</span>캐릭터 만들기</button>
+    <button class="nav-item active" data-page="pokedex"><span class="nav-icon">📱</span>학생 도감</button>
+    <button class="nav-item" data-page="tests"><span class="nav-icon">📮</span>테스트 보내기</button>
+    <button class="nav-item" data-page="relation"><span class="nav-icon">🗺️</span>관계 지도</button>
+    <div class="nav-section">🔧 활용 영역</div>
+    <button class="nav-item" data-page="group"><span class="nav-icon">⚡</span>그룹 만들기</button>
+    <button class="nav-item" data-page="seating"><span class="nav-icon">🏟️</span>자리 배치</button>
+    <button class="nav-item" data-page="manito"><span class="nav-icon">🎁</span>마니또</button>
+  </nav>
+  <div class="sidebar-footer" style="display:flex;align-items:center;gap:10px;">
+    <div id="sidebarAvatar" style="flex-shrink:0;"></div>
+    <div>
+      <div style="font-weight:700;font-size:12px;color:var(--text);">김선생님</div>
+      <div>학생도감 v1.0 · 3학년 2반</div>
+    </div>
+  </div>
+</aside>
+
+<div class="graph-tooltip" id="graphTooltip"></div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ===== CHARACTER CREATOR ===== -->
+  <div class="page" id="page-charcreator">
+    <div class="page-title">캐릭터 만들기</div>
+    <div class="page-subtitle">나만의 픽셀 캐릭터를 꾸며보세요! 🎨</div>
+    <div class="cc-wrap">
+      <div class="cc-preview">
+        <div id="ccPreviewCanvas"></div>
+        <div class="cc-preview-label">미리보기</div>
+        <div class="cc-preview-name" id="ccPreviewName">김선생님</div>
+      </div>
+      <div class="cc-panel">
+        <div class="cc-section">
+          <div class="cc-section-title">💇 머리 스타일</div>
+          <div class="cc-options" id="ccHairStyle"></div>
+        </div>
+        <div class="cc-section">
+          <div class="cc-section-title">🎨 머리 색상</div>
+          <div class="cc-colors" id="ccHairColor"></div>
+        </div>
+        <div class="cc-section">
+          <div class="cc-section-title">👕 옷 색상</div>
+          <div class="cc-colors" id="ccShirtColor"></div>
+        </div>
+        <div class="cc-section">
+          <div class="cc-section-title">✨ 악세서리</div>
+          <div class="cc-options" id="ccAccessory"></div>
+        </div>
+        <button class="btn btn-red" onclick="saveCharacter()" style="align-self:flex-end;">💾 저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== POKEDEX (MAIN) ===== -->
+  <div class="page active" id="page-pokedex">
+    <div class="prof-banner">
+      <div class="prof-char" id="profChar"></div>
+      <div class="prof-bubble">
+        <div class="prof-name">김선생님</div>
+        <div class="prof-msg" id="profMsg">오늘도 학생들을 관찰해볼까요? 현재 <strong>8명</strong> 중 <strong>3명</strong>이 완전 진화했어요! 🎉</div>
+      </div>
+    </div>
+    <div class="dex-device">
+      <div class="dex-topbar">
+        <div class="dex-led">
+          <div class="dex-led-big"></div>
+          <div class="dex-led-sm dex-led-r"></div>
+          <div class="dex-led-sm dex-led-y"></div>
+          <div class="dex-led-sm dex-led-g"></div>
+        </div>
+        <div class="dex-title">학생 도감</div>
+        <div style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.7);">3학년 2반 · 28명</div>
+      </div>
+      <div class="dex-body">
+        <div class="dex-left">
+          <div class="dex-filter">
+            <span class="dex-filter-label">필터</span>
+            <select id="dexFilter" onchange="renderDexGrid()">
+              <option value="all">전체 보기</option>
+              <option value="full">⭐ 완전 진화</option>
+              <option value="first">🔵 1차 진화</option>
+              <option value="basic">⚪ 기본 카드</option>
+            </select>
+          </div>
+          <div class="dex-grid" id="dexGrid"></div>
+        </div>
+        <div class="dex-right">
+          <div class="dex-dashboard" id="dexDashboard">
+            <div class="dex-dash-title">3학년 2반 도감</div>
+            <div class="dex-dash-sub">우리반 친구들을 발견하세요!</div>
+            <div class="dex-dash-stats">
+              <div class="dex-stat-card"><div class="dex-stat-icon">👥</div><div class="dex-stat-value">28</div><div class="dex-stat-label">총 학생 수</div></div>
+              <div class="dex-stat-card"><div class="dex-stat-icon">📝</div><div class="dex-stat-value">87%</div><div class="dex-stat-label">테스트 참여율</div></div>
+              <div class="dex-stat-card"><div class="dex-stat-icon">⭐</div><div class="dex-stat-value">8</div><div class="dex-stat-label">완전 진화 카드</div></div>
+              <div class="dex-stat-card"><div class="dex-stat-icon">🔍</div><div class="dex-stat-value">2</div><div class="dex-stat-label">관계 확장 필요</div></div>
+            </div>
+            <div class="dex-dash-cta">👈 왼쪽에서 학생 카드를 선택해보세요</div>
+          </div>
+          <div class="dex-card-frame" id="dexCardFrame">
+            <div class="dex-card-accent-bar"></div>
+            <div class="dex-card-inner" id="dexCardInner"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TEST SEND ===== -->
+  <div class="page" id="page-tests">
+    <div class="page-title">테스트 보내기</div>
+    <div class="page-subtitle">학생들에게 보낼 테스트를 검색하고 선택하세요 📮</div>
+    <div class="qr-compact">
+      <div class="qr-compact-icon">📢</div>
+      <div class="qr-compact-info">
+        <h4>학생에게 공유하세요</h4>
+        <p>토큰으로 접속하여 테스트를 수행합니다</p>
+      </div>
+      <div class="token-badge">🔑 ABCD-3202</div>
+      <div class="qr-compact-actions">
+        <button class="btn btn-red btn-sm" onclick="alert('QR 이미지가 다운로드됩니다.')">⬇ QR</button>
+        <button class="btn btn-outline btn-sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://student-dex.app/join/ABCD-3202');this.textContent='✓ 복사됨';setTimeout(()=>this.textContent='🔗 링크',1500)">🔗 링크</button>
+      </div>
+    </div>
+    <div class="search-bar"><input type="text" class="search-input" id="testSearch" placeholder="🔍 MBTI, 아우라, 성격 테스트 검색..." oninput="filterTests()"></div>
+    <div class="filters" id="testFilters">
+      <button class="filter-btn active" data-cat="all">전체</button>
+      <button class="filter-btn" data-cat="personality">💖 성격</button>
+      <button class="filter-btn" data-cat="relation">🤝 관계</button>
+      <button class="filter-btn" data-cat="fun">🎮 재미</button>
+      <button class="filter-btn" data-cat="learning">📚 학습 <span style="font-size:8px;background:var(--text-muted);color:#fff;padding:1px 4px;border-radius:3px;margin-left:3px;">준비중</span></button>
+    </div>
+    <div class="test-send-grid" id="testSendGrid"></div>
+  </div>
+
+  <!-- ===== RELATION MAP ===== -->
+  <div class="page" id="page-relation">
+    <div class="page-title">관계 지도</div>
+    <div class="page-subtitle">학생 간 관계를 시각화합니다 🗺️</div>
+    <div class="notice-banner">⚠️ 이 데이터는 학생 지도 보조 자료이며 학생에게 공개되지 않습니다.</div>
+    <div class="rel-explainer">
+      <div class="rel-explainer-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.rel-explainer-toggle').textContent=this.nextElementSibling.classList.contains('open')?'접기 ▲':'펼치기 ▼'">
+        📊 이 관계 지도는 이렇게 만들어졌어요 <span class="rel-explainer-toggle">펼치기 ▼</span>
+      </div>
+      <div class="rel-explainer-body">
+        <div class="rel-explain-section">
+          <strong>🧬 궁합 기반</strong>
+          학생들의 MBTI, 아우라 등 테스트 결과를 분석하여 성격 유형 간 궁합을 자동 계산합니다.
+          <div class="rel-explain-example">예) ENFP ↔ INFJ = 궁합 좋음 (굵은 선) &nbsp;/&nbsp; 보라 아우라 ↔ 파란 아우라 = 궁합 좋음</div>
+        </div>
+        <div class="rel-explain-section">
+          <strong>📋 설문 기반</strong>
+          "같이 놀고 싶은 친구", "모둠 하고 싶은 친구" 등 학생 응답을 수집합니다.
+          <div class="rel-explain-example">서로 선택 = 강한 관계 (굵은 선) &nbsp;/&nbsp; 한쪽만 선택 = 보통 관계 (중간 선)</div>
+        </div>
+        <div class="rel-explain-section">
+          <strong>🔗 통합</strong>
+          궁합 + 설문 데이터를 합산하여 종합적인 관계 강도를 표시합니다.
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">⚠️ 이 데이터는 참고 자료이며, 학생의 실제 관계를 완벽히 반영하지 않을 수 있습니다.</div>
+      </div>
+    </div>
+    <div class="rel-tabs">
+      <button class="rel-tab active" onclick="switchRelTab(this,'compat')">🧬 궁합 기반</button>
+      <button class="rel-tab" onclick="switchRelTab(this,'survey')">📋 설문 기반</button>
+      <button class="rel-tab" onclick="switchRelTab(this,'combined')">🔗 통합</button>
+    </div>
+    <div class="graph-container" id="graphContainer"></div>
+    <div class="legend">
+      <div class="legend-item"><svg width="32" height="6"><line x1="0" y1="3" x2="32" y2="3" stroke="#9ca3af" stroke-width="1"/></svg><span>약한 관계</span></div>
+      <div class="legend-item"><svg width="32" height="6"><line x1="0" y1="3" x2="32" y2="3" stroke="#6b7280" stroke-width="3"/></svg><span>보통 관계</span></div>
+      <div class="legend-item"><svg width="32" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="#4a5568" stroke-width="5"/></svg><span>강한 관계</span></div>
+      <div class="legend-item"><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--blue)" opacity=".7"/></svg><span>노드 크기=연결 수</span></div>
+      <div class="legend-item"><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--orange)" opacity=".85"/></svg><span>관계 확장 필요</span></div>
+    </div>
+  </div>
+
+  <!-- ===== GROUP ===== -->
+  <div class="page" id="page-group">
+    <div class="page-title">그룹 만들기</div>
+    <div class="page-subtitle">조건에 맞게 학생 그룹을 자동 생성합니다 ⚡</div>
+    <div class="settings-panel">
+      <div class="settings-row">
+        <span class="settings-label">그룹 수</span><input type="number" class="settings-input" value="2" min="2" max="8" id="groupCount">
+        <span class="settings-label">구성 방식</span><select class="settings-input" id="groupMethod"><option>랜덤</option><option>유형 분산</option><option>관계 기반</option><option>🤖 AI 추천</option></select>
+      </div>
+      <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div class="toggle-row"><div class="toggle" onclick="this.classList.toggle('on')"></div><span class="toggle-label">친한 친구 분리</span></div>
+        <div class="toggle-row"><div class="toggle" onclick="this.classList.toggle('on')"></div><span class="toggle-label">친한 친구 묶기</span></div>
+        <div class="toggle-row"><div class="toggle on" onclick="this.classList.toggle('on')"></div><span class="toggle-label">성격 유형 분산</span></div>
+      </div>
+      <div class="settings-row" style="margin-top:4px;"><button class="btn btn-red" onclick="generateGroups()">⚡ 그룹 생성</button></div>
+    </div>
+    <div id="groupAiComment"></div>
+    <div id="groupResults" class="group-results"></div>
+  </div>
+
+  <!-- ===== SEATING ===== -->
+  <div class="page" id="page-seating">
+    <div class="page-title">자리 배치</div>
+    <div class="page-subtitle">교실 좌석을 자동으로 배치합니다 🏟️</div>
+    <div class="settings-panel">
+      <div class="settings-row">
+        <span class="settings-label">행 수</span><input type="number" class="settings-input" value="4" min="2" max="8" id="seatRows">
+        <span class="settings-label">열 수</span><input type="number" class="settings-input" value="4" min="2" max="8" id="seatCols">
+        <span class="settings-label">배치 방식</span><select class="settings-input" id="seatMethod"><option>랜덤</option><option>조건 기반</option><option>🤖 AI 추천</option></select>
+      </div>
+      <div class="settings-row" style="flex-direction:column;align-items:flex-start;">
+        <div class="toggle-row"><div class="toggle on" onclick="this.classList.toggle('on')"></div><span class="toggle-label">친한 친구 분리</span></div>
+      </div>
+      <div class="settings-row" style="margin-top:4px;"><button class="btn btn-red" onclick="generateSeating()">🏟️ 배치 생성</button></div>
+    </div>
+    <div id="seatAiComment"></div>
+    <div id="seatingResult"></div>
+  </div>
+
+  <!-- ===== MANITO ===== -->
+  <div class="page" id="page-manito">
+    <div class="page-title">마니또</div>
+    <div class="page-subtitle">학생 마니또 짝을 자동으로 매칭합니다 🎁</div>
+    <div class="settings-panel">
+      <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div class="toggle-row"><div class="toggle on" onclick="this.classList.toggle('on')"></div><span class="toggle-label">친한 친구 제외</span></div>
+        <div class="toggle-row"><div class="toggle" onclick="this.classList.toggle('on')"></div><span class="toggle-label">이전 쌍 제외</span></div>
+        <div class="toggle-row"><div class="toggle on" onclick="this.classList.toggle('on')"></div><span class="toggle-label">🤖 AI 추천 매칭</span></div>
+      </div>
+      <div class="settings-row" style="margin-top:4px;"><button class="btn btn-red" onclick="generateManito()">🎁 마니또 생성</button></div>
+    </div>
+    <div id="manitoAiComment"></div>
+    <div id="manitoResults"></div>
+    <div class="manito-notice" style="margin-top:12px;">🔒 학생에게는 본인 마니또 대상만 개별 공개됩니다.</div>
+  </div>
+
+</div>
+
+<!-- SEND MODAL -->
+<div class="modal-overlay" id="sendModalOverlay" onclick="if(event.target===this)closeSendModal()">
+  <div class="modal" id="sendModal">
+    <div class="modal-header"><div class="modal-name" id="sendModalName"></div><button class="modal-close" onclick="closeSendModal()">✕</button></div>
+    <div class="modal-body" id="sendModalBody"></div>
+  </div>
+</div>
+
+<script>
+// === DATA ===
+const students=[
+  {id:1,name:'김민준',initial:'민',mbti:'ENFP',aura:'보라',auraClass:'tag-aura-purple',tests:5,evo:'full',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'리더십이 강하고 학급 분위기 메이커. 발표를 좋아함.'},
+  {id:2,name:'이서연',initial:'서',mbti:'INFJ',aura:'파란',auraClass:'tag-aura-blue',tests:3,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'조용하지만 깊은 생각을 가진 학생. 글쓰기를 잘함.'},
+  {id:3,name:'박도윤',initial:'도',mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'}],memo:''},
+  {id:4,name:'최유나',initial:'유',mbti:'ESFJ',aura:'핑크',auraClass:'tag-aura-pink',tests:5,evo:'full',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'친구들을 잘 챙기는 학생. 모둠 활동에서 조율 역할.'},
+  {id:5,name:'정하윤',initial:'하',mbti:'INTJ',aura:'초록',auraClass:'tag-aura-green',tests:3,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'분석적인 사고를 가진 학생. 과학 과목을 좋아함.'},
+  {id:6,name:'윤재원',initial:'재',mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
+  {id:7,name:'강소희',initial:'소',mbti:'ENFJ',aura:'오렌지',auraClass:'tag-aura-orange',tests:5,evo:'full',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'학급 회장. 책임감이 강하고 배려심이 깊음.'},
+  {id:8,name:'임준혁',initial:'준',mbti:'ESTP',aura:'노란',auraClass:'tag-aura-yellow',tests:3,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'활동적이고 에너지가 넘침. 체육 활동을 즐김.'},
+  {id:9,name:'한예은',initial:'예',mbti:'ISFP',aura:'파란',auraClass:'tag-aura-blue',tests:4,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:'예술적 감각이 뛰어남. 미술 시간에 집중력 최고.'},
+  {id:10,name:'송민서',initial:'민',mbti:'ENTP',aura:'보라',auraClass:'tag-aura-purple',tests:5,evo:'full',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'토론을 좋아하고 아이디어가 풍부함.'},
+  {id:11,name:'오지호',initial:'지',mbti:'ISTJ',aura:'초록',auraClass:'tag-aura-green',tests:2,evo:'basic',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'}],memo:'성실하고 규칙을 잘 지키는 학생.'},
+  {id:12,name:'배수아',initial:'수',mbti:'INFP',aura:'핑크',auraClass:'tag-aura-pink',tests:3,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'상상력이 풍부하고 일기를 잘 씀.'},
+  {id:13,name:'권태양',initial:'태',mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'}],memo:''},
+  {id:14,name:'조하은',initial:'하',mbti:'ESFP',aura:'오렌지',auraClass:'tag-aura-orange',tests:5,evo:'full',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'무대 체질. 학교 축제 때 빛남.'},
+  {id:15,name:'신우진',initial:'우',mbti:'INTP',aura:'파란',auraClass:'tag-aura-blue',tests:4,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:'코딩에 관심 많고 수학 잘함.'},
+  {id:16,name:'양서윤',initial:'서',mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
+  {id:17,name:'문채원',initial:'채',mbti:'ESTJ',aura:'초록',auraClass:'tag-aura-green',tests:3,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'반장 후보. 정리정돈을 잘함.'},
+  {id:18,name:'류건우',initial:'건',mbti:'ISFJ',aura:'노란',auraClass:'tag-aura-yellow',tests:5,evo:'full',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'조용히 친구들을 돕는 학생. 배려심 깊음.'},
+  {id:19,name:'장시우',initial:'시',mbti:'ENTJ',aura:'보라',auraClass:'tag-aura-purple',tests:4,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:'리더형. 프로젝트 때 잘 이끔.'},
+  {id:20,name:'홍다인',initial:'다',mbti:'ENFP',aura:'핑크',auraClass:'tag-aura-pink',tests:3,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'밝고 긍정적. 친구 사귀기를 좋아함.'},
+  {id:21,name:'윤시아',initial:'시',mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'}],memo:''},
+  {id:22,name:'백준호',initial:'준',mbti:'ISTP',aura:'초록',auraClass:'tag-aura-green',tests:5,evo:'full',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'손재주 좋음. 만들기 활동에서 빛남.'},
+  {id:23,name:'임하린',initial:'하',mbti:'INFJ',aura:'파란',auraClass:'tag-aura-blue',tests:2,evo:'basic',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'}],memo:'관찰력이 좋음. 조용히 많이 봄.'},
+  {id:24,name:'고은찬',initial:'은',mbti:'ESFP',aura:'오렌지',auraClass:'tag-aura-orange',tests:4,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:'유머 감각이 좋아서 반 분위기 메이커.'},
+  {id:25,name:'서지안',initial:'지',mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
+  {id:26,name:'남도현',initial:'도',mbti:'ESTJ',aura:'초록',auraClass:'tag-aura-green',tests:5,evo:'full',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'체육부장. 운동 잘하고 책임감 강함.'},
+  {id:27,name:'차예린',initial:'예',mbti:'INFP',aura:'보라',auraClass:'tag-aura-purple',tests:3,evo:'first',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'독서왕. 감성적인 글을 잘 씀.'},
+  {id:28,name:'노윤호',initial:'윤',mbti:'ENTP',aura:'노란',auraClass:'tag-aura-yellow',tests:2,evo:'basic',
+    testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'}],memo:'질문이 많고 호기심 왕.'}
+];
+
+const testCatalog=[
+  {name:'MBTI 성격유형',source:'16personalities',cat:'personality',icon:'🧠',time:'10분',desc:'16가지 성격 유형을 알아보는 대표 검사'},
+  {name:'색깔 아우라',source:'ktestone',cat:'fun',icon:'🌈',time:'3분',desc:'나만의 아우라 색깔을 발견하세요'},
+  {name:'나의 동물 유형',source:'ktestone',cat:'fun',icon:'🐾',time:'5분',desc:'나와 닮은 동물은 누구일까?'},
+  {name:'에니어그램',source:'학생도감',cat:'personality',icon:'🔮',time:'8분',desc:'9가지 성격 유형 중 나는?'},
+  {name:'교우관계 설문',source:'학생도감',cat:'relation',icon:'🤝',time:'3분',desc:'우리반 친구 관계를 알아봐요'},
+  {name:'스트레스 반응',source:'학생도감',cat:'personality',icon:'💆',time:'5분',desc:'스트레스 상황에서 나의 반응 유형'},
+  {name:'다중지능 검사',source:'학생도감',cat:'learning',icon:'🧩',time:'-',desc:'8가지 지능 중 나의 강점 지능은?',comingSoon:true},
+  {name:'진로 흥미 탐색',source:'커리어넷',cat:'learning',icon:'🧭',time:'-',desc:'나의 진로 흥미 유형을 탐색합니다',comingSoon:true}
+];
+
+// Pixel character definitions: [hair, skin, shirt, acc]
+// Each char: 10x12 pixel grid encoded as color indices
+const COLORS={
+  // skins
+  s1:'#FFDCB5',s2:'#F5C49C',s3:'#E8A87C',s4:'#C68C5B',
+  // hairs
+  h1:'#2C1810',h2:'#5A3825',h3:'#8B4513',h4:'#D4A843',h5:'#E85D8A',h6:'#3B5CA8',h7:'#E8842E',h8:'#1a1a2e',
+  // shirts
+  c1:'#E3350D',c2:'#3B5CA8',c3:'#2E8B57',c4:'#7B5EA7',c5:'#E85D8A',c6:'#FFCB05',c7:'#E8842E',c8:'#5bcefa',
+  // pants
+  p1:'#2C3E6B',p2:'#4a5568',
+  // bg
+  _:'transparent',
+  w:'#FFFFFF',
+  e:'#1a1a2e', // eyes
+  m:'#E3350D', // mouth
+  b:'#000000',
+};
+
+// Each student gets a pixel char config
+const pixelChars=[
+  {hair:'h4',skin:'s1',shirt:'c1',hairStyle:'spiky',acc:'none'},     // 김민준 - 금발, 빨강셔츠
+  {hair:'h8',skin:'s1',shirt:'c2',hairStyle:'long',acc:'none'},      // 이서연 - 검은 긴머리, 파랑
+  {hair:'h2',skin:'s2',shirt:'c3',hairStyle:'short',acc:'none'},     // 박도윤 - 갈색 숏, 초록
+  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'ponytail',acc:'ribbon'},// 최유나 - 핑크 포니테일
+  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'neat',acc:'glasses'},   // 정하윤 - 단정, 안경
+  {hair:'h3',skin:'s2',shirt:'c6',hairStyle:'messy',acc:'none'},     // 윤재원 - 갈색 헝클, 노랑
+  {hair:'h7',skin:'s1',shirt:'c7',hairStyle:'bob',acc:'hairpin'},    // 강소희 - 주황 단발, 핀
+  {hair:'h8',skin:'s3',shirt:'c8',hairStyle:'crew',acc:'cap'},       // 임준혁 - 크루컷, 모자
+  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'long',acc:'hairpin'},   // 한예은 - 검은 긴머리, 보라, 핀
+  {hair:'h4',skin:'s2',shirt:'c1',hairStyle:'messy',acc:'none'},     // 송민서 - 금발 헝클, 빨강
+  {hair:'h2',skin:'s1',shirt:'c2',hairStyle:'crew',acc:'none'},      // 오지호 - 갈색 크루, 파랑
+  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'bob',acc:'none'},       // 배수아 - 핑크 단발
+  {hair:'h3',skin:'s3',shirt:'c6',hairStyle:'short',acc:'none'},     // 권태양 - 밝은갈색 숏
+  {hair:'h7',skin:'s1',shirt:'c7',hairStyle:'ponytail',acc:'ribbon'},// 조하은 - 오렌지 포니테일, 리본
+  {hair:'h8',skin:'s2',shirt:'c3',hairStyle:'neat',acc:'glasses'},   // 신우진 - 검정 단정, 안경, 초록
+  {hair:'h6',skin:'s1',shirt:'c8',hairStyle:'long',acc:'none'},      // 양서윤 - 파란 긴머리
+  {hair:'h2',skin:'s1',shirt:'c2',hairStyle:'bob',acc:'hairpin'},    // 문채원 - 갈색 단발, 핀
+  {hair:'h8',skin:'s2',shirt:'c3',hairStyle:'short',acc:'none'},     // 류건우
+  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'spiky',acc:'none'},    // 장시우
+  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'long',acc:'ribbon'},   // 홍다인
+  {hair:'h8',skin:'s2',shirt:'c8',hairStyle:'bob',acc:'none'},      // 윤시아
+  {hair:'h3',skin:'s3',shirt:'c3',hairStyle:'crew',acc:'none'},     // 백준호
+  {hair:'h8',skin:'s1',shirt:'c2',hairStyle:'neat',acc:'none'},     // 임하린
+  {hair:'h4',skin:'s2',shirt:'c7',hairStyle:'messy',acc:'none'},    // 고은찬
+  {hair:'h6',skin:'s1',shirt:'c8',hairStyle:'ponytail',acc:'none'}, // 서지안
+  {hair:'h2',skin:'s3',shirt:'c1',hairStyle:'short',acc:'cap'},     // 남도현
+  {hair:'h7',skin:'s1',shirt:'c4',hairStyle:'long',acc:'hairpin'},  // 차예린
+  {hair:'h4',skin:'s1',shirt:'c6',hairStyle:'messy',acc:'glasses'}, // 노윤호
+];
+
+function drawPixelChar(charIdx,size){
+  const c=pixelChars[charIdx];
+  const S=COLORS[c.skin],H=COLORS[c.hair],C=COLORS[c.shirt],E=COLORS.e,_=COLORS._,W='#fff';
+  // 10x14 pixel grid
+  let grid=[];
+  // Row 0-2: Hair
+  if(c.hairStyle==='spiky'){
+    grid.push([_,_,H,_,H,H,_,H,_,_]);
+    grid.push([_,H,H,H,H,H,H,H,H,_]);
+    grid.push([_,H,H,H,H,H,H,H,H,_]);
+  }else if(c.hairStyle==='long'){
+    grid.push([_,_,H,H,H,H,H,H,_,_]);
+    grid.push([_,H,H,H,H,H,H,H,H,_]);
+    grid.push([H,H,H,H,H,H,H,H,H,H]);
+  }else if(c.hairStyle==='ponytail'){
+    grid.push([_,_,H,H,H,H,H,_,_,_]);
+    grid.push([_,H,H,H,H,H,H,H,_,_]);
+    grid.push([_,H,H,H,H,H,H,H,H,H]);
+  }else if(c.hairStyle==='neat'){
+    grid.push([_,_,_,H,H,H,H,_,_,_]);
+    grid.push([_,_,H,H,H,H,H,H,_,_]);
+    grid.push([_,H,H,H,H,H,H,H,H,_]);
+  }else if(c.hairStyle==='bob'){
+    grid.push([_,_,H,H,H,H,H,H,_,_]);
+    grid.push([_,H,H,H,H,H,H,H,H,_]);
+    grid.push([H,H,H,H,H,H,H,H,H,H]);
+  }else if(c.hairStyle==='crew'){
+    grid.push([_,_,_,_,_,_,_,_,_,_]);
+    grid.push([_,_,H,H,H,H,H,H,_,_]);
+    grid.push([_,H,H,H,H,H,H,H,H,_]);
+  }else if(c.hairStyle==='messy'){
+    grid.push([_,H,_,H,H,_,H,_,H,_]);
+    grid.push([H,H,H,H,H,H,H,H,H,_]);
+    grid.push([_,H,H,H,H,H,H,H,H,_]);
+  }else{
+    grid.push([_,_,H,H,H,H,H,_,_,_]);
+    grid.push([_,H,H,H,H,H,H,H,_,_]);
+    grid.push([_,H,H,H,H,H,H,H,_,_]);
+  }
+  // Row 3-4: Face
+  grid.push([_,H,S,S,S,S,S,S,H,_]);
+  grid.push([_,_,S,E,S,S,E,S,_,_]);
+  // Row 5: Mouth
+  grid.push([_,_,S,S,S,S,S,S,_,_]);
+  // Row 6: Neck
+  grid.push([_,_,_,_,S,S,_,_,_,_]);
+  // Row 7-9: Shirt
+  grid.push([_,_,C,C,C,C,C,C,_,_]);
+  grid.push([_,C,C,C,C,C,C,C,C,_]);
+  grid.push([C,C,C,C,C,C,C,C,C,C]);
+  // Row 10-11: Arms + shirt
+  grid.push([S,C,C,C,C,C,C,C,C,S]);
+  grid.push([_,_,C,C,C,C,C,C,_,_]);
+  // Row 12-13: Pants + legs
+  const P=COLORS.p1;
+  grid.push([_,_,P,P,P,P,P,P,_,_]);
+  grid.push([_,_,P,P,_,_,P,P,_,_]);
+
+  // Apply accessories
+  if(c.acc==='glasses'){
+    grid[4]=[_,_,E,E,S,S,E,E,_,_]; // thicker eyes = glasses
+  }
+  if(c.acc==='cap'){
+    grid[0]=[_,C,C,C,C,C,C,C,C,_];
+    grid[1]=[C,C,C,C,C,C,C,C,C,C];
+  }
+  if(c.acc==='ribbon'){
+    grid[0][1]=COLORS.c5;grid[0][2]=COLORS.c5;
+  }
+  if(c.acc==='hairpin'){
+    grid[2][1]=COLORS.c6;
+  }
+
+  // Render to canvas
+  const px=size;
+  const canvas=document.createElement('canvas');
+  canvas.width=10*px;canvas.height=14*px;
+  canvas.style.width=(10*px)+'px';canvas.style.height=(14*px)+'px';
+  canvas.style.imageRendering='pixelated';
+  const ctx=canvas.getContext('2d');
+  grid.forEach((row,y)=>{
+    row.forEach((color,x)=>{
+      if(color&&color!=='transparent'){
+        ctx.fillStyle=color;
+        ctx.fillRect(x*px,y*px,px,px);
+      }
+    });
+  });
+  return canvas;
+}
+
+function getPixelCharHTML(idx,size){
+  const id='pxchar-'+idx+'-'+size+'-'+Math.random().toString(36).substr(2,4);
+  setTimeout(()=>{
+    const el=document.getElementById(id);
+    if(el){const canvas=drawPixelChar(idx,size);el.appendChild(canvas);}
+  },0);
+  return `<div class="pixel-char" id="${id}"></div>`;
+}
+
+const evoLabels={basic:'★ 기본 카드',first:'★★ 1차 진화',full:'★★★ 완전 진화'};
+const evoStars={basic:'★',first:'★★',full:'★★★'};
+const catClasses={personality:'cat-personality',fun:'cat-fun',relation:'cat-relation',learning:'cat-learning'};
+const catLabels={personality:'성격',fun:'재미',relation:'관계',learning:'학습'};
+
+// === NAVIGATION ===
+function navigateTo(page){
+  document.querySelectorAll('.nav-item').forEach(b=>{b.classList.remove('active');if(b.dataset.page===page)b.classList.add('active');});
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(page==='relation')renderGraph('compat');
+  if(page==='pokedex')renderProfBanner();
+}
+document.querySelectorAll('.nav-item').forEach(btn=>{btn.addEventListener('click',()=>navigateTo(btn.dataset.page));});
+
+// === POKEDEX ===
+let selectedStudent=null;
+
+function renderDexGrid(){
+  const filter=document.getElementById('dexFilter').value;
+  const grid=document.getElementById('dexGrid');
+  grid.innerHTML='';
+  students.forEach((s,i)=>{
+    if(filter!=='all'&&s.evo!==filter)return;
+    const sel=selectedStudent===i?' selected':'';
+    const incomplete=s.tests===0?' incomplete':'';
+    let dots='';for(let d=0;d<5;d++)dots+=`<div class="mc-dot${d<s.tests?' filled':''}"></div>`;
+    grid.innerHTML+=`<div class="mini-card evo-${s.evo}${sel}${incomplete}" onclick="selectStudent(${i})">
+      <div class="mini-card-accent"></div>
+      <div class="mini-card-stars">${evoStars[s.evo]}</div>
+      <div style="display:flex;justify-content:center;margin:2px 0 4px;">${getPixelCharHTML(i,3)}</div>
+      <div class="mini-card-name">${s.name}</div>
+      <div class="mini-card-type">${s.mbti||'—'}</div>
+      <div class="mini-card-dots">${dots}</div>
+    </div>`;
+  });
+}
+
+function selectStudent(idx){
+  selectedStudent=idx;
+  renderDexGrid();
+  const s=students[idx];
+
+  // Hide dashboard, show card frame
+  document.getElementById('dexDashboard').style.display='none';
+  const frame=document.getElementById('dexCardFrame');
+  frame.className='dex-card-frame show evo-'+s.evo;
+  const inner=document.getElementById('dexCardInner');
+
+  let tags='';
+  if(s.mbti)tags+=`<span class="tag tag-mbti">${s.mbti}</span>`;
+  if(s.aura)tags+=`<span class="tag ${s.auraClass}">${s.aura} 아우라</span>`;
+  if(!s.mbti&&!s.aura)tags+=`<span class="tag tag-none">미완료</span>`;
+
+  let dots='';for(let i=0;i<5;i++)dots+=`<div class="dex-dot${i<s.tests?' filled':''}"></div>`;
+
+  let tests='';
+  if(!s.testList.length)tests='<div style="color:var(--text-muted);font-size:12px;padding:8px 0;">제출한 테스트가 없습니다.</div>';
+  else{tests='<div class="dex-test-list">';s.testList.forEach(t=>{tests+=`<div class="dex-test-item"><div><strong>${t.name}</strong> <span class="dex-test-source">· ${t.source}</span></div><a href="${t.url}" target="_blank">결과보기 ↗</a></div>`;});tests+='</div>';}
+
+  inner.innerHTML=`
+    <div class="dex-avatar-wrap">
+      <div style="display:flex;justify-content:center;margin-bottom:12px;">${getPixelCharHTML(idx,6)}</div>
+      <div class="dex-name">${s.name}</div>
+      <div class="dex-meta">
+        <span class="dex-evo-badge evo-${s.evo}">${evoLabels[s.evo]}</span>
+        <span style="color:var(--text-muted);">No.${String(idx+1).padStart(3,'0')}</span>
+      </div>
+    </div>
+    <div class="dex-tags">${tags}</div>
+    <div class="dex-dots">${dots}</div>
+    <div class="dex-section">📋 제출한 테스트</div>
+    ${tests}
+    <div class="dex-section"><span class="ai-badge">🤖 AI</span> 학생 인사이트</div>
+    <div class="ai-insight">${getAiInsight(s)}</div>
+    <div class="dex-section">📝 교사 메모</div>
+    <textarea class="memo-area" placeholder="이 학생에 대한 메모를 작성하세요...">${s.memo}</textarea>
+    <button class="btn btn-red btn-sm" onclick="alert('메모가 저장되었습니다.')">💾 저장</button>
+  `;
+}
+
+function getAiInsight(s){
+  const insights=[];
+  if(!s.mbti){insights.push('아직 테스트 데이터가 부족해요. 테스트를 더 보내보세요!');return insights.map(i=>`<div class="ai-insight-item">${i}</div>`).join('');}
+  // E/I
+  if(s.mbti[0]==='E')insights.push('외향형으로 그룹 활동과 발표에서 적극적인 모습을 보일 수 있어요');
+  else insights.push('내향형으로 소그룹(3~4명)에서 더 편안하게 참여하는 성향이에요');
+  // N/S
+  if(s.mbti[1]==='N')insights.push('직관형으로 창의적 과제나 아이디어 브레인스토밍에 적합해요');
+  else insights.push('감각형으로 구체적인 활동과 실습 위주 수업에서 집중력이 높아요');
+  // T/F
+  if(s.mbti[2]==='T')insights.push('사고형으로 논리적 토론과 문제 해결 역할에 강점이 있어요');
+  else insights.push('감정형으로 팀 분위기 조율과 갈등 중재 역할에 적합해요');
+  // J/P
+  if(s.mbti[3]==='J')insights.push('계획형으로 프로젝트에서 일정 관리와 리더 역할을 잘 수행해요');
+  else insights.push('탐색형으로 유연한 상황 대처와 즉흥적 아이디어에 강해요');
+  // 관계
+  if(s.tests<=1)insights.push('관계 확장이 필요해요. 사교적인 학생과 모둠을 구성해보세요');
+  return insights.map(i=>`<div class="ai-insight-item">${i}</div>`).join('');
+}
+
+// === TEST SEND ===
+function renderTestCards(cat,query){
+  const g=document.getElementById('testSendGrid');g.innerHTML='';
+  testCatalog.forEach((t,i)=>{
+    if(cat!=='all'&&t.cat!==cat)return;
+    if(query&&!t.name.toLowerCase().includes(query)&&!t.desc.toLowerCase().includes(query))return;
+    const cs=t.comingSoon?'coming-soon':'';
+    g.innerHTML+=`<div class="test-send-card ${cs}">
+      ${t.comingSoon?'<div class="coming-badge">COMING SOON</div>':''}
+      <div class="tsc-icon">${t.icon}</div>
+      <div class="tsc-cat ${catClasses[t.cat]}">${catLabels[t.cat]}</div>
+      <div class="tsc-name">${t.name}</div>
+      <div class="tsc-meta">${t.source}</div>
+      <div class="tsc-time">⏱ ${t.time==='-'?'준비 중':'약 '+t.time}</div>
+      <div class="tsc-desc">${t.desc}</div>
+      <div class="tsc-actions">
+        ${t.comingSoon?'<button class="btn btn-disabled btn-sm">준비 중</button>':'<button class="btn btn-red btn-sm" onclick="openSendModal('+i+')">📮 보내기</button> <button class="btn btn-outline btn-sm" onclick="window.open(\'#\',\'_blank\')">👀 미리보기</button>'}
+      </div>
+    </div>`;
+  });
+}
+function filterTests(){
+  const q=document.getElementById('testSearch').value.toLowerCase();
+  const activeCat=document.querySelector('#testFilters .filter-btn.active').dataset.cat;
+  renderTestCards(activeCat,q);
+}
+document.querySelectorAll('#testFilters .filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#testFilters .filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');filterTests();
+  });
+});
+
+// Send modal
+function openSendModal(idx){
+  const t=testCatalog[idx];
+  document.getElementById('sendModalName').innerHTML=`📮 ${t.name} 보내기`;
+  document.getElementById('sendModalBody').innerHTML=`
+    <p style="margin:6px 0 14px;font-size:13px;color:var(--text-sub);">이 테스트를 학생들에게 보내시겠습니까?</p>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:14px;">
+      <span style="font-size:28px;">${t.icon}</span>
+      <div><div style="font-weight:700;font-size:14px;">${t.name}</div><div style="font-size:11px;color:var(--text-muted);">${t.source} · 약 ${t.time}</div></div>
+    </div>
+    <div class="modal-section-title">🎯 대상 선택</div>
+    <div class="radio-group">
+      <div class="radio-item selected" onclick="selectRadio(this)"><div class="radio-dot"></div><span style="font-size:13px;">전체 학생 (8명)</span></div>
+      <div class="radio-item" onclick="selectRadio(this)"><div class="radio-dot"></div><span style="font-size:13px;">미완료 학생만</span></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-red" style="flex:1;" onclick="alert('테스트가 전송되었습니다! 🎉');closeSendModal();">📮 보내기</button>
+      <button class="btn btn-outline" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://student-dex.app/test/'+${idx});this.textContent='✓ 복사됨';setTimeout(()=>this.textContent='🔗 링크 복사',1500)">🔗 링크 복사</button>
+    </div>`;
+  document.getElementById('sendModalOverlay').classList.add('open');
+}
+function closeSendModal(){document.getElementById('sendModalOverlay').classList.remove('open');}
+function selectRadio(el){el.parentElement.querySelectorAll('.radio-item').forEach(r=>r.classList.remove('selected'));el.classList.add('selected');}
+
+// === RELATION MAP ===
+const mbtiCompat={
+  'ENFP-INFJ':5,'ENFP-INTJ':5,'ENFP-ENFJ':4,'ENFP-ESFJ':3,'ENFP-ESTP':3,'ENFP-ISTP':2,
+  'INFJ-ENFJ':4,'INFJ-INTJ':3,'INFJ-ESFJ':3,'INFJ-ESTP':2,'INFJ-ISTP':1,
+  'ESFJ-ENFJ':4,'ESFJ-ESTP':3,'ESFJ-INTJ':2,'ESFJ-ISTP':2,
+  'INTJ-ENFJ':4,'INTJ-ESTP':2,'INTJ-ISTP':3,
+  'ENFJ-ESTP':3,'ENFJ-ISTP':2,
+  'ESTP-ISTP':3
+};
+function getCompat(a,b){
+  if(!a||!b)return 0;
+  const key1=a+'-'+b,key2=b+'-'+a;
+  return mbtiCompat[key1]||mbtiCompat[key2]||1;
+}
+const surveyEdges=[[0,1,3],[0,3,4],[0,6,5],[1,3,3],[1,7,2],[3,6,4],[4,0,2],[4,7,3],[6,7,3]];
+const compatEdges=[];
+for(let i=0;i<students.length;i++)for(let j=i+1;j<students.length;j++){
+  const c=getCompat(students[i].mbti,students[j].mbti);
+  if(c>0)compatEdges.push([i,j,c]);
+}
+
+function switchRelTab(el,mode){
+  document.querySelectorAll('.rel-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderGraph(mode);
+}
+
+function renderGraph(mode){
+  const c=document.getElementById('graphContainer');const W=680,H=460;
+  const nodes=[
+    {name:'김민준',x:340,y:90,r:22,ne:false},{name:'이서연',x:160,y:160,r:17,ne:false},
+    {name:'박도윤',x:520,y:380,r:13,ne:true},{name:'최유나',x:230,y:300,r:21,ne:false},
+    {name:'정하윤',x:480,y:180,r:15,ne:false},{name:'윤재원',x:120,y:380,r:11,ne:true},
+    {name:'강소희',x:390,y:280,r:21,ne:false},{name:'임준혁',x:550,y:260,r:17,ne:false}
+  ];
+  let edges=mode==='survey'?surveyEdges:mode==='compat'?compatEdges:[...compatEdges,...surveyEdges.map(([a,b,s])=>[a,b,s])];
+  // dedupe combined
+  if(mode==='combined'){
+    const map={};
+    edges.forEach(([a,b,s])=>{const k=Math.min(a,b)+'-'+Math.max(a,b);map[k]=Math.max(map[k]||0,s);});
+    edges=Object.entries(map).map(([k,s])=>{const[a,b]=k.split('-').map(Number);return[a,b,s];});
+  }
+  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  edges.forEach(([a,b,s])=>{
+    if(a>=nodes.length||b>=nodes.length)return;
+    const na=nodes[a],nb=nodes[b];
+    const sw=s<=1?1:s<=3?2.5:4.5;
+    const op=s<=1?.12:s<=3?.28:.5;
+    svg+=`<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#6b7280" stroke-width="${sw}" opacity="${op}"/>`;
+  });
+  nodes.forEach(n=>{
+    const fill=n.ne?'var(--orange)':'var(--blue)';
+    svg+=`<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${fill}" opacity="${n.ne?.85:.65}" stroke="${fill}" stroke-width="2" stroke-opacity=".2" style="cursor:pointer;" onmouseenter="showTip(evt,'${n.name}')" onmouseleave="hideTip()"/>`;
+    svg+=`<text x="${n.x}" y="${n.y}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${n.r>15?11:9}" font-weight="700" pointer-events="none">${n.name[0]}</text>`;
+  });
+  svg+='</svg>';c.innerHTML=svg;
+}
+function showTip(e,name){const t=document.getElementById('graphTooltip');t.textContent=name;t.style.display='block';const r=e.target.getBoundingClientRect();t.style.left=(r.left+r.width/2-t.offsetWidth/2)+'px';t.style.top=(r.top-28)+'px';}
+function hideTip(){document.getElementById('graphTooltip').style.display='none';}
+
+// === GROUPS ===
+function generateGroups(){
+  const count=parseInt(document.getElementById('groupCount').value)||2;
+  const isAI=document.getElementById('groupMethod').value==='🤖 AI 추천';
+  const sh=[...students].sort(()=>Math.random()-.5);
+  const groups=Array.from({length:count},()=>[]);
+  sh.forEach((s,i)=>groups[i%count].push(s));
+  const colors=['gc-1','gc-2','gc-3','gc-4'];
+  const emojis=['🔴','🔵','🟡','🟢'];
+  let html='';
+  groups.forEach((g,i)=>{
+    html+=`<div class="group-card ${colors[i%4]}"><div class="group-card-header">${emojis[i%4]} 그룹 ${i+1} <span style="color:var(--text-muted);font-size:11px;font-weight:400;margin-left:auto;">${g.length}명</span></div><div class="group-card-body">${g.map(s=>`<div class="group-member"><div class="mini-av">${s.initial}</div><span>${s.name}</span>${s.mbti?`<span class="tag tag-mbti" style="font-size:9px;padding:2px 5px;">${s.mbti}</span>`:''}</div>`).join('')}</div></div>`;
+  });
+  document.getElementById('groupResults').innerHTML=html;
+  // AI comment
+  const aiEl=document.getElementById('groupAiComment');
+  if(isAI){
+    const comments=[];
+    groups.forEach((g,i)=>{
+      const leaders=g.filter(s=>s.mbti&&'EJ'.includes(s.mbti[0])&&'J'.includes(s.mbti[3]));
+      const needExpand=g.filter(s=>s.tests<=1);
+      if(leaders.length>0&&needExpand.length>0)comments.push(`그룹${i+1}: ${leaders[0].name}(리더형)이 ${needExpand[0].name}의 관계 확장을 이끌 수 있는 조합`);
+      else if(g.length>=2&&g[0].mbti&&g[1].mbti)comments.push(`그룹${i+1}: ${g[0].mbti}+${g[1].mbti} 조합으로 다양한 관점 기대`);
+    });
+    const hasConflict=groups.some(g=>{const es=g.filter(s=>s.mbti&&s.mbti[0]==='E');return es.length>=3;});
+    aiEl.innerHTML=`<div class="ai-comment"><div class="ai-comment-title"><span class="ai-badge">🤖 AI</span> 그룹 분석 결과</div>${comments.map(c=>`<div class="ai-comment-item">${c}</div>`).join('')}${hasConflict?'<div class="ai-warning">⚠️ 외향형이 3명 이상 몰린 그룹이 있어요. 의견 충돌 가능성을 고려하세요.</div>':''}</div>`;
+  }else aiEl.innerHTML='';
+}
+
+// === SEATING ===
+function generateSeating(){
+  const rows=parseInt(document.getElementById('seatRows').value)||4;
+  const cols=parseInt(document.getElementById('seatCols').value)||4;
+  const isAI=document.getElementById('seatMethod').value==='🤖 AI 추천';
+  const sh=[...students].sort(()=>Math.random()-.5);
+  let html=`<div class="classroom"><div class="blackboard">칠 판</div><div class="seat-grid" style="grid-template-columns:repeat(${cols},1fr);">`;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const idx=r*cols+c;if(idx<sh.length){const s=sh[idx];html+=`<div class="seat"><div class="seat-name">${s.name}</div><div class="seat-type">${s.mbti||'미완료'}</div></div>`;}else html+=`<div class="seat empty"><div class="seat-name">빈 자리</div><div class="seat-type">-</div></div>`;}
+  html+='</div></div>';document.getElementById('seatingResult').innerHTML=html;
+  // AI comment
+  const aiEl=document.getElementById('seatAiComment');
+  if(isAI){
+    const comments=[];
+    const front=sh.slice(0,cols);const needExp=sh.filter(s=>s.tests<=1);
+    needExp.forEach(s=>{comments.push(`${s.name}을 앞줄에 배치 — 교사 관찰 용이 + 참여 유도`);});
+    for(let i=0;i<Math.min(3,sh.length-1);i++){
+      if(sh[i].mbti&&sh[i+1].mbti){const c=getCompat(sh[i].mbti,sh[i+1].mbti);if(c>=4)comments.push(`${sh[i].name} 옆에 ${sh[i+1].name} — ${sh[i].mbti}↔${sh[i+1].mbti} 보완적 궁합`);}
+    }
+    if(!comments.length)comments.push('성격 유형과 관계 데이터를 고려하여 최적 배치했어요');
+    aiEl.innerHTML=`<div class="ai-comment"><div class="ai-comment-title"><span class="ai-badge">🤖 AI</span> 배치 분석 결과</div>${comments.map(c=>`<div class="ai-comment-item">${c}</div>`).join('')}</div>`;
+  }else aiEl.innerHTML='';
+}
+
+// === MANITO ===
+function generateManito(){
+  const sh=[...students].sort(()=>Math.random()-.5);
+  let html='<div class="manito-results">';
+  const pairs=[];
+  sh.forEach((s,i)=>{const target=sh[(i+1)%sh.length];pairs.push({from:s,to:target});
+    html+=`<div class="manito-card"><div style="display:flex;align-items:center;gap:6px;"><div class="mini-av" style="border-color:var(--red);">${s.initial}</div><strong style="font-size:13px;">${s.name}</strong></div><div class="manito-arrow">→</div><div style="display:flex;align-items:center;gap:6px;"><div class="mini-av" style="border-color:var(--blue);">${target.initial}</div><strong style="font-size:13px;">${target.name}</strong></div></div>`;
+  });
+  html+='</div>';document.getElementById('manitoResults').innerHTML=html;
+  // AI comment
+  const aiEl=document.getElementById('manitoAiComment');
+  const comments=[];
+  pairs.slice(0,3).forEach(p=>{
+    if(p.from.mbti&&p.from.mbti[0]==='E'&&p.to.tests<=1)comments.push(`${p.from.name} → ${p.to.name}: ${p.from.name}의 사교성이 ${p.to.name}의 관계 확장에 도움`);
+    else if(p.from.mbti&&p.to.mbti)comments.push(`${p.from.name}(${p.from.mbti}) → ${p.to.name}(${p.to.mbti}): 성격 궁합을 고려한 매칭`);
+    else comments.push(`${p.from.name} → ${p.to.name}: 평소 교류가 적은 조합으로 관계 확장 기대`);
+  });
+  aiEl.innerHTML=`<div class="ai-comment"><div class="ai-comment-title"><span class="ai-badge">🤖 AI</span> 매칭 분석 결과</div>${comments.map(c=>`<div class="ai-comment-item">${c}</div>`).join('')}</div>`;
+}
+
+// === CHARACTER CREATOR ===
+const hairStyles=[
+  {id:'spiky',label:'삐침'},{id:'long',label:'긴머리'},{id:'short',label:'숏컷'},
+  {id:'bob',label:'단발'},{id:'ponytail',label:'포니테일'},{id:'neat',label:'단정'},
+  {id:'crew',label:'크루컷'},{id:'messy',label:'헝클'}
+];
+const hairColorKeys=['h8','h2','h3','h4','h5','h6','h7','h1'];
+const hairColorLabels=['검정','갈색','밝은갈색','금발','핑크','파랑','오렌지','다크브라운'];
+const shirtColorKeys=['c1','c2','c3','c4','c5','c6','c7','c8'];
+const shirtColorLabels=['빨강','파랑','초록','보라','핑크','노랑','오렌지','하늘'];
+const accessories=[
+  {id:'none',label:'없음'},{id:'glasses',label:'안경'},{id:'cap',label:'모자'},
+  {id:'ribbon',label:'리본'},{id:'hairpin',label:'헤어핀'}
+];
+
+let myChar={hairStyle:'neat',hair:'h8',shirt:'c1',acc:'none',skin:'s1'};
+
+function drawCustomChar(config,size){
+  const c=config;
+  const S=COLORS[c.skin],H=COLORS[c.hair],C=COLORS[c.shirt],E=COLORS.e;
+  const _=COLORS._;
+  let grid=[];
+  if(c.hairStyle==='spiky'){grid.push([_,_,H,_,H,H,_,H,_,_]);grid.push([_,H,H,H,H,H,H,H,H,_]);grid.push([_,H,H,H,H,H,H,H,H,_]);}
+  else if(c.hairStyle==='long'){grid.push([_,_,H,H,H,H,H,H,_,_]);grid.push([_,H,H,H,H,H,H,H,H,_]);grid.push([H,H,H,H,H,H,H,H,H,H]);}
+  else if(c.hairStyle==='ponytail'){grid.push([_,_,H,H,H,H,H,_,_,_]);grid.push([_,H,H,H,H,H,H,H,_,_]);grid.push([_,H,H,H,H,H,H,H,H,H]);}
+  else if(c.hairStyle==='neat'){grid.push([_,_,_,H,H,H,H,_,_,_]);grid.push([_,_,H,H,H,H,H,H,_,_]);grid.push([_,H,H,H,H,H,H,H,H,_]);}
+  else if(c.hairStyle==='bob'){grid.push([_,_,H,H,H,H,H,H,_,_]);grid.push([_,H,H,H,H,H,H,H,H,_]);grid.push([H,H,H,H,H,H,H,H,H,H]);}
+  else if(c.hairStyle==='crew'){grid.push([_,_,_,_,_,_,_,_,_,_]);grid.push([_,_,H,H,H,H,H,H,_,_]);grid.push([_,H,H,H,H,H,H,H,H,_]);}
+  else if(c.hairStyle==='messy'){grid.push([_,H,_,H,H,_,H,_,H,_]);grid.push([H,H,H,H,H,H,H,H,H,_]);grid.push([_,H,H,H,H,H,H,H,H,_]);}
+  else{grid.push([_,_,H,H,H,H,H,_,_,_]);grid.push([_,H,H,H,H,H,H,H,_,_]);grid.push([_,H,H,H,H,H,H,H,_,_]);}
+  grid.push([_,H,S,S,S,S,S,S,H,_]);
+  grid.push([_,_,S,E,S,S,E,S,_,_]);
+  grid.push([_,_,S,S,S,S,S,S,_,_]);
+  grid.push([_,_,_,_,S,S,_,_,_,_]);
+  grid.push([_,_,C,C,C,C,C,C,_,_]);
+  grid.push([_,C,C,C,C,C,C,C,C,_]);
+  grid.push([C,C,C,C,C,C,C,C,C,C]);
+  grid.push([S,C,C,C,C,C,C,C,C,S]);
+  grid.push([_,_,C,C,C,C,C,C,_,_]);
+  const P=COLORS.p1;
+  grid.push([_,_,P,P,P,P,P,P,_,_]);
+  grid.push([_,_,P,P,_,_,P,P,_,_]);
+  if(c.acc==='glasses')grid[4]=[_,_,E,E,S,S,E,E,_,_];
+  if(c.acc==='cap'){grid[0]=[_,C,C,C,C,C,C,C,C,_];grid[1]=[C,C,C,C,C,C,C,C,C,C];}
+  if(c.acc==='ribbon'){grid[0][1]=COLORS.c5;grid[0][2]=COLORS.c5;}
+  if(c.acc==='hairpin'){grid[2][1]=COLORS.c6;}
+  const canvas=document.createElement('canvas');
+  canvas.width=10*size;canvas.height=14*size;
+  canvas.style.width=(10*size)+'px';canvas.style.height=(14*size)+'px';
+  canvas.style.imageRendering='pixelated';
+  const ctx=canvas.getContext('2d');
+  grid.forEach((row,y)=>{row.forEach((color,x)=>{if(color&&color!=='transparent'){ctx.fillStyle=color;ctx.fillRect(x*size,y*size,size,size);}});});
+  return canvas;
+}
+
+function updateCCPreview(){
+  const el=document.getElementById('ccPreviewCanvas');
+  el.innerHTML='';
+  el.appendChild(drawCustomChar(myChar,8));
+  // Update sidebar avatar
+  const sa=document.getElementById('sidebarAvatar');
+  sa.innerHTML='';
+  sa.appendChild(drawCustomChar(myChar,3));
+}
+
+function initCharCreator(){
+  // Hair styles
+  const hsEl=document.getElementById('ccHairStyle');
+  hsEl.innerHTML=hairStyles.map(h=>`<button class="cc-opt${myChar.hairStyle===h.id?' active':''}" onclick="setCC('hairStyle','${h.id}',this)">${h.label}</button>`).join('');
+  // Hair colors
+  const hcEl=document.getElementById('ccHairColor');
+  hcEl.innerHTML=hairColorKeys.map((k,i)=>`<div class="cc-color${myChar.hair===k?' active':''}" style="background:${COLORS[k]}" onclick="setCC('hair','${k}',this)" title="${hairColorLabels[i]}"></div>`).join('');
+  // Shirt colors
+  const scEl=document.getElementById('ccShirtColor');
+  scEl.innerHTML=shirtColorKeys.map((k,i)=>`<div class="cc-color${myChar.shirt===k?' active':''}" style="background:${COLORS[k]}" onclick="setCC('shirt','${k}',this)" title="${shirtColorLabels[i]}"></div>`).join('');
+  // Accessories
+  const acEl=document.getElementById('ccAccessory');
+  acEl.innerHTML=accessories.map(a=>`<button class="cc-opt${myChar.acc===a.id?' active':''}" onclick="setCC('acc','${a.id}',this)">${a.label}</button>`).join('');
+  updateCCPreview();
+}
+
+function setCC(prop,val,el){
+  myChar[prop]=val;
+  // Update active states
+  if(el.classList.contains('cc-color')){
+    el.parentElement.querySelectorAll('.cc-color').forEach(c=>c.classList.remove('active'));
+  }else{
+    el.parentElement.querySelectorAll('.cc-opt').forEach(c=>c.classList.remove('active'));
+  }
+  el.classList.add('active');
+  updateCCPreview();
+}
+
+function saveCharacter(){
+  alert('캐릭터가 저장되었습니다! 🎉');
+  renderProfBanner();
+}
+
+// === PROFESSOR BANNER ===
+const profMessages=[
+  '오늘도 학생들을 관찰해볼까요? 현재 <strong>28명</strong> 중 <strong>8명</strong>이 완전 진화했어요! 🎉',
+  '새 테스트를 보내서 학생들의 카드를 진화시켜보세요! 📮',
+  '아직 테스트를 안 한 학생이 있어요. 한번 확인해볼까요? 🔍',
+  '학생 카드를 클릭하면 자세한 정보를 볼 수 있어요! 📱',
+];
+function renderProfBanner(){
+  const el=document.getElementById('profChar');
+  el.innerHTML='';
+  el.appendChild(drawCustomChar(myChar,5));
+  document.getElementById('profMsg').innerHTML=profMessages[Math.floor(Math.random()*profMessages.length)];
+}
+
+// === INIT ===
+renderDexGrid();
+renderTestCards('all','');
+generateGroups();
+generateSeating();
+generateManito();
+initCharCreator();
+renderProfBanner();
+</script>
+</body>
+</html>
