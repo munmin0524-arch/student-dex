@@ -326,6 +326,42 @@ select.settings-input{width:auto;min-width:120px;cursor:pointer;-webkit-appearan
 .manito-arrow{color:var(--red);font-size:20px;font-weight:900;font-family:'Black Han Sans',sans-serif;}
 .manito-notice{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--blue-light);border:1px solid #c5d4f0;border-radius:10px;font-size:12px;color:var(--blue);font-weight:500;}
 
+/* === CLASS SWITCHER === */
+.class-switcher-wrap{position:relative;cursor:pointer;}
+.class-switcher-wrap:hover{background:var(--bg-hover);border-radius:8px;}
+.class-label{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-muted);padding:2px 0;}
+.class-label .arrow{font-size:8px;margin-left:2px;}
+.class-popover{display:none;position:absolute;bottom:100%;left:0;right:0;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;margin-bottom:8px;z-index:200;}
+.class-popover.open{display:block;}
+.class-pop-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:12px;cursor:pointer;transition:all .15s;}
+.class-pop-item:hover{background:var(--bg-hover);}
+.class-pop-item.active{background:var(--red-light);color:var(--red);font-weight:700;}
+.class-pop-item .check{width:16px;text-align:center;font-size:12px;}
+.class-pop-item .count{margin-left:auto;font-size:10px;color:var(--text-muted);}
+.class-pop-add{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;font-size:12px;color:var(--blue);cursor:pointer;border-top:1px solid var(--border-light);margin-top:4px;padding-top:10px;}
+.class-pop-add:hover{background:var(--blue-light);}
+
+/* === CHARACTER BADGES === */
+.char-badge{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:600;display:inline-flex;align-items:center;gap:3px;}
+.char-badge-created{background:var(--green-light);color:var(--green);}
+.char-badge-pending{background:#f3f4f6;color:var(--text-muted);}
+.mini-card-char-icon{position:absolute;top:6px;right:6px;font-size:10px;z-index:2;}
+.avatar-placeholder{width:30px;height:42px;background:#e5e7eb;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#9ca3af;}
+.avatar-placeholder-lg{width:60px;height:84px;background:#e5e7eb;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#9ca3af;}
+
+/* === ROSTER MODAL === */
+.roster-modal{width:560px;}
+.roster-table{width:100%;border-collapse:collapse;}
+.roster-table th{text-align:left;font-size:11px;font-weight:700;color:var(--text-muted);padding:6px 8px;border-bottom:1px solid var(--border);}
+.roster-table td{padding:8px;font-size:12px;border-bottom:1px solid var(--border-light);}
+.roster-table tr:hover td{background:var(--bg-hover);}
+.roster-email{color:var(--text-sub);font-size:11px;}
+.roster-email.empty{color:var(--text-muted);font-style:italic;}
+.roster-action{cursor:pointer;font-size:14px;padding:2px 6px;border-radius:4px;border:none;background:none;}
+.roster-action:hover{background:var(--bg-hover);}
+.student-email-display{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-sub);margin:4px 0 12px;justify-content:center;}
+.student-actions{display:flex;gap:6px;justify-content:center;margin-bottom:16px;}
+
 /* scrollbar */
 ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
 </style>
@@ -340,7 +376,7 @@ select.settings-input{width:auto;min-width:120px;cursor:pointer;-webkit-appearan
   </div>
   <nav class="sidebar-nav">
     <div class="nav-section">📖 도감 영역</div>
-    <button class="nav-item" data-page="charcreator"><span class="nav-icon">🎨</span>캐릭터 만들기</button>
+    <button class="nav-item" data-page="charcreator"><span class="nav-icon">🎨</span>내 캐릭터</button>
     <button class="nav-item active" data-page="pokedex"><span class="nav-icon">📱</span>학생 도감</button>
     <button class="nav-item" data-page="tests"><span class="nav-icon">📮</span>테스트 보내기</button>
     <button class="nav-item" data-page="relation"><span class="nav-icon">🗺️</span>관계 지도</button>
@@ -349,11 +385,17 @@ select.settings-input{width:auto;min-width:120px;cursor:pointer;-webkit-appearan
     <button class="nav-item" data-page="seating"><span class="nav-icon">🏟️</span>자리 배치</button>
     <button class="nav-item" data-page="manito"><span class="nav-icon">🎁</span>마니또</button>
   </nav>
-  <div class="sidebar-footer" style="display:flex;align-items:center;gap:10px;">
-    <div id="sidebarAvatar" style="flex-shrink:0;"></div>
-    <div>
-      <div style="font-weight:700;font-size:12px;color:var(--text);">김선생님</div>
-      <div>학생도감 v1.0 · 3학년 2반</div>
+  <div class="sidebar-footer">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <div id="sidebarAvatar" style="flex-shrink:0;"></div>
+      <div>
+        <div style="font-weight:700;font-size:12px;color:var(--text);">김선생님</div>
+        <div>학생도감 v1.0</div>
+      </div>
+    </div>
+    <div class="class-switcher-wrap" onclick="toggleClassSwitcher(event)">
+      <div class="class-label" id="classLabel">📚 3학년 2반 <span class="arrow">▼</span></div>
+      <div class="class-popover" id="classPopover"></div>
     </div>
   </div>
 </aside>
@@ -365,8 +407,8 @@ select.settings-input{width:auto;min-width:120px;cursor:pointer;-webkit-appearan
 
   <!-- ===== CHARACTER CREATOR ===== -->
   <div class="page" id="page-charcreator">
-    <div class="page-title">캐릭터 만들기</div>
-    <div class="page-subtitle">나만의 픽셀 캐릭터를 꾸며보세요! 🎨</div>
+    <div class="page-title">내 캐릭터</div>
+    <div class="page-subtitle">선생님 캐릭터를 꾸며보세요! 🎨</div>
     <div class="cc-wrap">
       <div class="cc-preview">
         <div id="ccPreviewCanvas"></div>
@@ -413,7 +455,10 @@ select.settings-input{width:auto;min-width:120px;cursor:pointer;-webkit-appearan
           <div class="dex-led-sm dex-led-g"></div>
         </div>
         <div class="dex-title">학생 도감</div>
-        <div style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.7);">3학년 2반 · 28명</div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+          <span id="dexClassLabel" style="font-size:11px;color:rgba(255,255,255,0.7);">3학년 2반 · 28명</span>
+          <button onclick="openRosterModal()" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;" onmouseover="this.style.background='rgba(255,255,255,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.15)'">⚙️ 학급 관리</button>
+        </div>
       </div>
       <div class="dex-body">
         <div class="dex-left">
@@ -430,13 +475,13 @@ select.settings-input{width:auto;min-width:120px;cursor:pointer;-webkit-appearan
         </div>
         <div class="dex-right">
           <div class="dex-dashboard" id="dexDashboard">
-            <div class="dex-dash-title">3학년 2반 도감</div>
+            <div class="dex-dash-title" id="dashTitle">3학년 2반 도감</div>
             <div class="dex-dash-sub">우리반 친구들을 발견하세요!</div>
-            <div class="dex-dash-stats">
+            <div class="dex-dash-stats" id="dashStats">
               <div class="dex-stat-card"><div class="dex-stat-icon">👥</div><div class="dex-stat-value">28</div><div class="dex-stat-label">총 학생 수</div></div>
               <div class="dex-stat-card"><div class="dex-stat-icon">📝</div><div class="dex-stat-value">87%</div><div class="dex-stat-label">테스트 참여율</div></div>
               <div class="dex-stat-card"><div class="dex-stat-icon">⭐</div><div class="dex-stat-value">8</div><div class="dex-stat-label">완전 진화 카드</div></div>
-              <div class="dex-stat-card"><div class="dex-stat-icon">🔍</div><div class="dex-stat-value">2</div><div class="dex-stat-label">관계 확장 필요</div></div>
+              <div class="dex-stat-card"><div class="dex-stat-icon">🎨</div><div class="dex-stat-value">22/28</div><div class="dex-stat-label">캐릭터 생성</div></div>
             </div>
             <div class="dex-dash-cta">👈 왼쪽에서 학생 카드를 선택해보세요</div>
           </div>
@@ -584,63 +629,138 @@ select.settings-input{width:auto;min-width:120px;cursor:pointer;-webkit-appearan
   </div>
 </div>
 
+<!-- ROSTER MODAL -->
+<div class="modal-overlay" id="rosterModalOverlay" onclick="if(event.target===this)closeRosterModal()">
+  <div class="modal roster-modal">
+    <div class="modal-header"><div class="modal-name" id="rosterModalName">📋 학급 관리</div><button class="modal-close" onclick="closeRosterModal()">✕</button></div>
+    <div class="modal-body" id="rosterModalBody"></div>
+  </div>
+</div>
+
 <script>
 // === DATA ===
-const students=[
-  {id:1,name:'김민준',initial:'민',mbti:'ENFP',aura:'보라',auraClass:'tag-aura-purple',tests:5,evo:'full',
+const classes=[
+  {id:1,grade:3,section:2,label:'3학년 2반',students:[
+  {id:1,name:'김민준',initial:'민',email:'minjun@school.edu',characterCreated:true,inviteSent:true,mbti:'ENFP',aura:'보라',auraClass:'tag-aura-purple',tests:5,evo:'full',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'리더십이 강하고 학급 분위기 메이커. 발표를 좋아함.'},
-  {id:2,name:'이서연',initial:'서',mbti:'INFJ',aura:'파란',auraClass:'tag-aura-blue',tests:3,evo:'first',
+  {id:2,name:'이서연',initial:'서',email:'seoyeon@school.edu',characterCreated:true,inviteSent:true,mbti:'INFJ',aura:'파란',auraClass:'tag-aura-blue',tests:3,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'조용하지만 깊은 생각을 가진 학생. 글쓰기를 잘함.'},
-  {id:3,name:'박도윤',initial:'도',mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',
+  {id:3,name:'박도윤',initial:'도',email:'',characterCreated:false,inviteSent:true,mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'}],memo:''},
-  {id:4,name:'최유나',initial:'유',mbti:'ESFJ',aura:'핑크',auraClass:'tag-aura-pink',tests:5,evo:'full',
+  {id:4,name:'최유나',initial:'유',email:'yuna@school.edu',characterCreated:true,inviteSent:true,mbti:'ESFJ',aura:'핑크',auraClass:'tag-aura-pink',tests:5,evo:'full',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'친구들을 잘 챙기는 학생. 모둠 활동에서 조율 역할.'},
-  {id:5,name:'정하윤',initial:'하',mbti:'INTJ',aura:'초록',auraClass:'tag-aura-green',tests:3,evo:'first',
+  {id:5,name:'정하윤',initial:'하',email:'hayun@school.edu',characterCreated:true,inviteSent:true,mbti:'INTJ',aura:'초록',auraClass:'tag-aura-green',tests:3,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'분석적인 사고를 가진 학생. 과학 과목을 좋아함.'},
-  {id:6,name:'윤재원',initial:'재',mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
-  {id:7,name:'강소희',initial:'소',mbti:'ENFJ',aura:'오렌지',auraClass:'tag-aura-orange',tests:5,evo:'full',
+  {id:6,name:'윤재원',initial:'재',email:'',characterCreated:false,inviteSent:false,mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
+  {id:7,name:'강소희',initial:'소',email:'sohee@school.edu',characterCreated:true,inviteSent:true,mbti:'ENFJ',aura:'오렌지',auraClass:'tag-aura-orange',tests:5,evo:'full',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'학급 회장. 책임감이 강하고 배려심이 깊음.'},
-  {id:8,name:'임준혁',initial:'준',mbti:'ESTP',aura:'노란',auraClass:'tag-aura-yellow',tests:3,evo:'first',
+  {id:8,name:'임준혁',initial:'준',email:'junhyuk@school.edu',characterCreated:true,inviteSent:true,mbti:'ESTP',aura:'노란',auraClass:'tag-aura-yellow',tests:3,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'활동적이고 에너지가 넘침. 체육 활동을 즐김.'},
-  {id:9,name:'한예은',initial:'예',mbti:'ISFP',aura:'파란',auraClass:'tag-aura-blue',tests:4,evo:'first',
+  {id:9,name:'한예은',initial:'예',email:'yeeun@school.edu',characterCreated:true,inviteSent:true,mbti:'ISFP',aura:'파란',auraClass:'tag-aura-blue',tests:4,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:'예술적 감각이 뛰어남. 미술 시간에 집중력 최고.'},
-  {id:10,name:'송민서',initial:'민',mbti:'ENTP',aura:'보라',auraClass:'tag-aura-purple',tests:5,evo:'full',
+  {id:10,name:'송민서',initial:'민',email:'minseo@school.edu',characterCreated:true,inviteSent:true,mbti:'ENTP',aura:'보라',auraClass:'tag-aura-purple',tests:5,evo:'full',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'토론을 좋아하고 아이디어가 풍부함.'},
-  {id:11,name:'오지호',initial:'지',mbti:'ISTJ',aura:'초록',auraClass:'tag-aura-green',tests:2,evo:'basic',
+  {id:11,name:'오지호',initial:'지',email:'jiho@school.edu',characterCreated:true,inviteSent:true,mbti:'ISTJ',aura:'초록',auraClass:'tag-aura-green',tests:2,evo:'basic',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'}],memo:'성실하고 규칙을 잘 지키는 학생.'},
-  {id:12,name:'배수아',initial:'수',mbti:'INFP',aura:'핑크',auraClass:'tag-aura-pink',tests:3,evo:'first',
+  {id:12,name:'배수아',initial:'수',email:'sua@school.edu',characterCreated:true,inviteSent:true,mbti:'INFP',aura:'핑크',auraClass:'tag-aura-pink',tests:3,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'상상력이 풍부하고 일기를 잘 씀.'},
-  {id:13,name:'권태양',initial:'태',mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',
+  {id:13,name:'권태양',initial:'태',email:'',characterCreated:false,inviteSent:true,mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'}],memo:''},
-  {id:14,name:'조하은',initial:'하',mbti:'ESFP',aura:'오렌지',auraClass:'tag-aura-orange',tests:5,evo:'full',
+  {id:14,name:'조하은',initial:'하',email:'haeun@school.edu',characterCreated:true,inviteSent:true,mbti:'ESFP',aura:'오렌지',auraClass:'tag-aura-orange',tests:5,evo:'full',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'무대 체질. 학교 축제 때 빛남.'},
-  {id:15,name:'신우진',initial:'우',mbti:'INTP',aura:'파란',auraClass:'tag-aura-blue',tests:4,evo:'first',
+  {id:15,name:'신우진',initial:'우',email:'woojin@school.edu',characterCreated:true,inviteSent:true,mbti:'INTP',aura:'파란',auraClass:'tag-aura-blue',tests:4,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:'코딩에 관심 많고 수학 잘함.'},
-  {id:16,name:'양서윤',initial:'서',mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
-  {id:17,name:'문채원',initial:'채',mbti:'ESTJ',aura:'초록',auraClass:'tag-aura-green',tests:3,evo:'first',
+  {id:16,name:'양서윤',initial:'서',email:'',characterCreated:false,inviteSent:false,mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
+  {id:17,name:'문채원',initial:'채',email:'chaewon@school.edu',characterCreated:true,inviteSent:true,mbti:'ESTJ',aura:'초록',auraClass:'tag-aura-green',tests:3,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'반장 후보. 정리정돈을 잘함.'},
-  {id:18,name:'류건우',initial:'건',mbti:'ISFJ',aura:'노란',auraClass:'tag-aura-yellow',tests:5,evo:'full',
+  {id:18,name:'류건우',initial:'건',email:'gunwoo@school.edu',characterCreated:true,inviteSent:true,mbti:'ISFJ',aura:'노란',auraClass:'tag-aura-yellow',tests:5,evo:'full',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'조용히 친구들을 돕는 학생. 배려심 깊음.'},
-  {id:19,name:'장시우',initial:'시',mbti:'ENTJ',aura:'보라',auraClass:'tag-aura-purple',tests:4,evo:'first',
+  {id:19,name:'장시우',initial:'시',email:'siwoo@school.edu',characterCreated:true,inviteSent:true,mbti:'ENTJ',aura:'보라',auraClass:'tag-aura-purple',tests:4,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:'리더형. 프로젝트 때 잘 이끔.'},
-  {id:20,name:'홍다인',initial:'다',mbti:'ENFP',aura:'핑크',auraClass:'tag-aura-pink',tests:3,evo:'first',
+  {id:20,name:'홍다인',initial:'다',email:'dain@school.edu',characterCreated:true,inviteSent:true,mbti:'ENFP',aura:'핑크',auraClass:'tag-aura-pink',tests:3,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'밝고 긍정적. 친구 사귀기를 좋아함.'},
-  {id:21,name:'윤시아',initial:'시',mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',
+  {id:21,name:'윤시아',initial:'시',email:'',characterCreated:false,inviteSent:true,mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'}],memo:''},
-  {id:22,name:'백준호',initial:'준',mbti:'ISTP',aura:'초록',auraClass:'tag-aura-green',tests:5,evo:'full',
+  {id:22,name:'백준호',initial:'준',email:'junho@school.edu',characterCreated:true,inviteSent:true,mbti:'ISTP',aura:'초록',auraClass:'tag-aura-green',tests:5,evo:'full',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'손재주 좋음. 만들기 활동에서 빛남.'},
-  {id:23,name:'임하린',initial:'하',mbti:'INFJ',aura:'파란',auraClass:'tag-aura-blue',tests:2,evo:'basic',
+  {id:23,name:'임하린',initial:'하',email:'harin@school.edu',characterCreated:true,inviteSent:true,mbti:'INFJ',aura:'파란',auraClass:'tag-aura-blue',tests:2,evo:'basic',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'}],memo:'관찰력이 좋음. 조용히 많이 봄.'},
-  {id:24,name:'고은찬',initial:'은',mbti:'ESFP',aura:'오렌지',auraClass:'tag-aura-orange',tests:4,evo:'first',
+  {id:24,name:'고은찬',initial:'은',email:'eunchan@school.edu',characterCreated:true,inviteSent:true,mbti:'ESFP',aura:'오렌지',auraClass:'tag-aura-orange',tests:4,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:'유머 감각이 좋아서 반 분위기 메이커.'},
-  {id:25,name:'서지안',initial:'지',mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
-  {id:26,name:'남도현',initial:'도',mbti:'ESTJ',aura:'초록',auraClass:'tag-aura-green',tests:5,evo:'full',
+  {id:25,name:'서지안',initial:'지',email:'',characterCreated:false,inviteSent:false,mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
+  {id:26,name:'남도현',initial:'도',email:'dohyun@school.edu',characterCreated:true,inviteSent:true,mbti:'ESTJ',aura:'초록',auraClass:'tag-aura-green',tests:5,evo:'full',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'체육부장. 운동 잘하고 책임감 강함.'},
-  {id:27,name:'차예린',initial:'예',mbti:'INFP',aura:'보라',auraClass:'tag-aura-purple',tests:3,evo:'first',
+  {id:27,name:'차예린',initial:'예',email:'yerin@school.edu',characterCreated:true,inviteSent:true,mbti:'INFP',aura:'보라',auraClass:'tag-aura-purple',tests:3,evo:'first',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:'독서왕. 감성적인 글을 잘 씀.'},
-  {id:28,name:'노윤호',initial:'윤',mbti:'ENTP',aura:'노란',auraClass:'tag-aura-yellow',tests:2,evo:'basic',
+  {id:28,name:'노윤호',initial:'윤',email:'yunho@school.edu',characterCreated:true,inviteSent:true,mbti:'ENTP',aura:'노란',auraClass:'tag-aura-yellow',tests:2,evo:'basic',
     testList:[{name:'MBTI 성격유형',source:'16personalities',url:'https://www.16personalities.com/ko'},{name:'색깔 아우라',source:'ktestone',url:'https://www.ktestone.com'}],memo:'질문이 많고 호기심 왕.'}
+  ],pixelChars:[
+  {hair:'h4',skin:'s1',shirt:'c1',hairStyle:'spiky',acc:'none'},
+  {hair:'h8',skin:'s1',shirt:'c2',hairStyle:'long',acc:'none'},
+  {hair:'h2',skin:'s2',shirt:'c3',hairStyle:'short',acc:'none'},
+  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'ponytail',acc:'ribbon'},
+  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'neat',acc:'glasses'},
+  {hair:'h3',skin:'s2',shirt:'c6',hairStyle:'messy',acc:'none'},
+  {hair:'h7',skin:'s1',shirt:'c7',hairStyle:'bob',acc:'hairpin'},
+  {hair:'h8',skin:'s3',shirt:'c8',hairStyle:'crew',acc:'cap'},
+  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'long',acc:'hairpin'},
+  {hair:'h4',skin:'s2',shirt:'c1',hairStyle:'messy',acc:'none'},
+  {hair:'h2',skin:'s1',shirt:'c2',hairStyle:'crew',acc:'none'},
+  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'bob',acc:'none'},
+  {hair:'h3',skin:'s3',shirt:'c6',hairStyle:'short',acc:'none'},
+  {hair:'h7',skin:'s1',shirt:'c7',hairStyle:'ponytail',acc:'ribbon'},
+  {hair:'h8',skin:'s2',shirt:'c3',hairStyle:'neat',acc:'glasses'},
+  {hair:'h6',skin:'s1',shirt:'c8',hairStyle:'long',acc:'none'},
+  {hair:'h2',skin:'s1',shirt:'c2',hairStyle:'bob',acc:'hairpin'},
+  {hair:'h8',skin:'s2',shirt:'c3',hairStyle:'short',acc:'none'},
+  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'spiky',acc:'none'},
+  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'long',acc:'ribbon'},
+  {hair:'h8',skin:'s2',shirt:'c8',hairStyle:'bob',acc:'none'},
+  {hair:'h3',skin:'s3',shirt:'c3',hairStyle:'crew',acc:'none'},
+  {hair:'h8',skin:'s1',shirt:'c2',hairStyle:'neat',acc:'none'},
+  {hair:'h4',skin:'s2',shirt:'c7',hairStyle:'messy',acc:'none'},
+  {hair:'h6',skin:'s1',shirt:'c8',hairStyle:'ponytail',acc:'none'},
+  {hair:'h2',skin:'s3',shirt:'c1',hairStyle:'short',acc:'cap'},
+  {hair:'h7',skin:'s1',shirt:'c4',hairStyle:'long',acc:'hairpin'},
+  {hair:'h4',skin:'s1',shirt:'c6',hairStyle:'messy',acc:'glasses'},
+  ]},
+  {id:2,grade:1,section:3,label:'1학년 3반',students:[
+  {id:1,name:'김하늘',initial:'하',email:'haneul@school.edu',characterCreated:true,inviteSent:true,mbti:'ENFP',aura:'보라',auraClass:'tag-aura-purple',tests:3,evo:'first',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:''},
+  {id:2,name:'이도현',initial:'도',email:'dohyun2@school.edu',characterCreated:true,inviteSent:true,mbti:'ISTP',aura:'초록',auraClass:'tag-aura-green',tests:5,evo:'full',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:'조립을 잘하는 학생'},
+  {id:3,name:'박서현',initial:'서',email:'',characterCreated:false,inviteSent:true,mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
+  {id:4,name:'최원준',initial:'원',email:'wonjun@school.edu',characterCreated:true,inviteSent:true,mbti:'INTJ',aura:'파란',auraClass:'tag-aura-blue',tests:4,evo:'first',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:''},
+  {id:5,name:'정유빈',initial:'유',email:'yubin@school.edu',characterCreated:true,inviteSent:true,mbti:'ESFJ',aura:'핑크',auraClass:'tag-aura-pink',tests:5,evo:'full',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:''},
+  {id:6,name:'윤태민',initial:'태',email:'',characterCreated:false,inviteSent:false,mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'}],memo:''},
+  {id:7,name:'강지윤',initial:'지',email:'jiyun@school.edu',characterCreated:true,inviteSent:true,mbti:'ENFJ',aura:'오렌지',auraClass:'tag-aura-orange',tests:3,evo:'first',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:''},
+  {id:8,name:'임소율',initial:'소',email:'soyul@school.edu',characterCreated:true,inviteSent:true,mbti:'INFP',aura:'핑크',auraClass:'tag-aura-pink',tests:2,evo:'basic',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'}],memo:''},
+  {id:9,name:'한민혁',initial:'민',email:'minhyuk@school.edu',characterCreated:true,inviteSent:true,mbti:'ESTP',aura:'노란',auraClass:'tag-aura-yellow',tests:5,evo:'full',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:''},
+  {id:10,name:'송예서',initial:'예',email:'yeseo@school.edu',characterCreated:true,inviteSent:true,mbti:'ISFJ',aura:'파란',auraClass:'tag-aura-blue',tests:3,evo:'first',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'},{name:'학습 유형',source:'학생도감',url:'#'}],memo:''},
+  {id:11,name:'오현우',initial:'현',email:'',characterCreated:false,inviteSent:true,mbti:null,aura:null,auraClass:null,tests:0,evo:'basic',testList:[],memo:''},
+  {id:12,name:'배나연',initial:'나',email:'nayeon@school.edu',characterCreated:true,inviteSent:true,mbti:'ENTP',aura:'보라',auraClass:'tag-aura-purple',tests:4,evo:'first',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'}],memo:''},
+  {id:13,name:'권준서',initial:'준',email:'junseo@school.edu',characterCreated:true,inviteSent:true,mbti:'ISTJ',aura:'초록',auraClass:'tag-aura-green',tests:2,evo:'basic',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'}],memo:''},
+  {id:14,name:'조수빈',initial:'수',email:'subin@school.edu',characterCreated:true,inviteSent:true,mbti:'ESFP',aura:'오렌지',auraClass:'tag-aura-orange',tests:5,evo:'full',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'},{name:'색깔 아우라',source:'ktestone',url:'#'},{name:'학습 유형',source:'학생도감',url:'#'},{name:'스트레스 반응',source:'학생도감',url:'#'},{name:'교우관계 성향',source:'학생도감',url:'#'}],memo:''},
+  {id:15,name:'신예찬',initial:'예',email:'',characterCreated:false,inviteSent:false,mbti:null,aura:null,auraClass:null,tests:1,evo:'basic',testList:[{name:'MBTI 성격유형',source:'16personalities',url:'#'}],memo:''}
+  ],pixelChars:[
+  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'long',acc:'ribbon'},
+  {hair:'h2',skin:'s2',shirt:'c3',hairStyle:'crew',acc:'none'},
+  {hair:'h6',skin:'s1',shirt:'c8',hairStyle:'bob',acc:'none'},
+  {hair:'h8',skin:'s1',shirt:'c2',hairStyle:'neat',acc:'glasses'},
+  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'ponytail',acc:'hairpin'},
+  {hair:'h3',skin:'s3',shirt:'c6',hairStyle:'messy',acc:'none'},
+  {hair:'h7',skin:'s1',shirt:'c7',hairStyle:'bob',acc:'ribbon'},
+  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'long',acc:'none'},
+  {hair:'h4',skin:'s2',shirt:'c1',hairStyle:'spiky',acc:'cap'},
+  {hair:'h8',skin:'s1',shirt:'c2',hairStyle:'neat',acc:'none'},
+  {hair:'h2',skin:'s1',shirt:'c3',hairStyle:'short',acc:'none'},
+  {hair:'h8',skin:'s2',shirt:'c4',hairStyle:'messy',acc:'none'},
+  {hair:'h3',skin:'s1',shirt:'c2',hairStyle:'crew',acc:'none'},
+  {hair:'h7',skin:'s1',shirt:'c7',hairStyle:'ponytail',acc:'ribbon'},
+  {hair:'h8',skin:'s3',shirt:'c8',hairStyle:'short',acc:'none'},
+  ]}
 ];
+let currentClassIdx=0;
+function getStudents(){return classes[currentClassIdx].students;}
+function getPixelChars(){return classes[currentClassIdx].pixelChars;}
 
 const testCatalog=[
   {name:'MBTI 성격유형',source:'16personalities',cat:'personality',icon:'🧠',time:'10분',desc:'16가지 성격 유형을 알아보는 대표 검사'},
@@ -672,40 +792,10 @@ const COLORS={
   b:'#000000',
 };
 
-// Each student gets a pixel char config
-const pixelChars=[
-  {hair:'h4',skin:'s1',shirt:'c1',hairStyle:'spiky',acc:'none'},     // 김민준 - 금발, 빨강셔츠
-  {hair:'h8',skin:'s1',shirt:'c2',hairStyle:'long',acc:'none'},      // 이서연 - 검은 긴머리, 파랑
-  {hair:'h2',skin:'s2',shirt:'c3',hairStyle:'short',acc:'none'},     // 박도윤 - 갈색 숏, 초록
-  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'ponytail',acc:'ribbon'},// 최유나 - 핑크 포니테일
-  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'neat',acc:'glasses'},   // 정하윤 - 단정, 안경
-  {hair:'h3',skin:'s2',shirt:'c6',hairStyle:'messy',acc:'none'},     // 윤재원 - 갈색 헝클, 노랑
-  {hair:'h7',skin:'s1',shirt:'c7',hairStyle:'bob',acc:'hairpin'},    // 강소희 - 주황 단발, 핀
-  {hair:'h8',skin:'s3',shirt:'c8',hairStyle:'crew',acc:'cap'},       // 임준혁 - 크루컷, 모자
-  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'long',acc:'hairpin'},   // 한예은 - 검은 긴머리, 보라, 핀
-  {hair:'h4',skin:'s2',shirt:'c1',hairStyle:'messy',acc:'none'},     // 송민서 - 금발 헝클, 빨강
-  {hair:'h2',skin:'s1',shirt:'c2',hairStyle:'crew',acc:'none'},      // 오지호 - 갈색 크루, 파랑
-  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'bob',acc:'none'},       // 배수아 - 핑크 단발
-  {hair:'h3',skin:'s3',shirt:'c6',hairStyle:'short',acc:'none'},     // 권태양 - 밝은갈색 숏
-  {hair:'h7',skin:'s1',shirt:'c7',hairStyle:'ponytail',acc:'ribbon'},// 조하은 - 오렌지 포니테일, 리본
-  {hair:'h8',skin:'s2',shirt:'c3',hairStyle:'neat',acc:'glasses'},   // 신우진 - 검정 단정, 안경, 초록
-  {hair:'h6',skin:'s1',shirt:'c8',hairStyle:'long',acc:'none'},      // 양서윤 - 파란 긴머리
-  {hair:'h2',skin:'s1',shirt:'c2',hairStyle:'bob',acc:'hairpin'},    // 문채원 - 갈색 단발, 핀
-  {hair:'h8',skin:'s2',shirt:'c3',hairStyle:'short',acc:'none'},     // 류건우
-  {hair:'h8',skin:'s1',shirt:'c4',hairStyle:'spiky',acc:'none'},    // 장시우
-  {hair:'h5',skin:'s1',shirt:'c5',hairStyle:'long',acc:'ribbon'},   // 홍다인
-  {hair:'h8',skin:'s2',shirt:'c8',hairStyle:'bob',acc:'none'},      // 윤시아
-  {hair:'h3',skin:'s3',shirt:'c3',hairStyle:'crew',acc:'none'},     // 백준호
-  {hair:'h8',skin:'s1',shirt:'c2',hairStyle:'neat',acc:'none'},     // 임하린
-  {hair:'h4',skin:'s2',shirt:'c7',hairStyle:'messy',acc:'none'},    // 고은찬
-  {hair:'h6',skin:'s1',shirt:'c8',hairStyle:'ponytail',acc:'none'}, // 서지안
-  {hair:'h2',skin:'s3',shirt:'c1',hairStyle:'short',acc:'cap'},     // 남도현
-  {hair:'h7',skin:'s1',shirt:'c4',hairStyle:'long',acc:'hairpin'},  // 차예린
-  {hair:'h4',skin:'s1',shirt:'c6',hairStyle:'messy',acc:'glasses'}, // 노윤호
-];
+// pixelChars are now per-class inside classes array
 
 function drawPixelChar(charIdx,size){
-  const c=pixelChars[charIdx];
+  const c=getPixelChars()[charIdx];
   const S=COLORS[c.skin],H=COLORS[c.hair],C=COLORS[c.shirt],E=COLORS.e,_=COLORS._,W='#fff';
   // 10x14 pixel grid
   let grid=[];
@@ -826,15 +916,21 @@ function renderDexGrid(){
   const filter=document.getElementById('dexFilter').value;
   const grid=document.getElementById('dexGrid');
   grid.innerHTML='';
-  students.forEach((s,i)=>{
+  const sts=getStudents();
+  sts.forEach((s,i)=>{
     if(filter!=='all'&&s.evo!==filter)return;
     const sel=selectedStudent===i?' selected':'';
     const incomplete=s.tests===0?' incomplete':'';
     let dots='';for(let d=0;d<5;d++)dots+=`<div class="mc-dot${d<s.tests?' filled':''}"></div>`;
+    const charIcon=s.characterCreated?'<div class="mini-card-char-icon">🎨</div>':'';
+    const avatar=s.characterCreated?
+      `<div style="display:flex;justify-content:center;margin:2px 0 4px;">${getPixelCharHTML(i,3)}</div>`:
+      `<div style="display:flex;justify-content:center;margin:2px 0 4px;"><div class="avatar-placeholder">?</div></div>`;
     grid.innerHTML+=`<div class="mini-card evo-${s.evo}${sel}${incomplete}" onclick="selectStudent(${i})">
       <div class="mini-card-accent"></div>
+      ${charIcon}
       <div class="mini-card-stars">${evoStars[s.evo]}</div>
-      <div style="display:flex;justify-content:center;margin:2px 0 4px;">${getPixelCharHTML(i,3)}</div>
+      ${avatar}
       <div class="mini-card-name">${s.name}</div>
       <div class="mini-card-type">${s.mbti||'—'}</div>
       <div class="mini-card-dots">${dots}</div>
@@ -845,7 +941,7 @@ function renderDexGrid(){
 function selectStudent(idx){
   selectedStudent=idx;
   renderDexGrid();
-  const s=students[idx];
+  const s=getStudents()[idx];
 
   // Hide dashboard, show card frame
   document.getElementById('dexDashboard').style.display='none';
@@ -864,15 +960,32 @@ function selectStudent(idx){
   if(!s.testList.length)tests='<div style="color:var(--text-muted);font-size:12px;padding:8px 0;">제출한 테스트가 없습니다.</div>';
   else{tests='<div class="dex-test-list">';s.testList.forEach(t=>{tests+=`<div class="dex-test-item"><div><strong>${t.name}</strong> <span class="dex-test-source">· ${t.source}</span></div><a href="${t.url}" target="_blank">결과보기 ↗</a></div>`;});tests+='</div>';}
 
+  const avatar=s.characterCreated?
+    `<div style="display:flex;justify-content:center;margin-bottom:8px;">${getPixelCharHTML(idx,6)}</div>
+     <div class="char-badge char-badge-created" style="display:inline-flex;margin-bottom:8px;">🎨 학생이 직접 만든 캐릭터</div>`:
+    `<div style="display:flex;justify-content:center;margin-bottom:8px;"><div class="avatar-placeholder-lg">?</div></div>
+     <div class="char-badge char-badge-pending" style="display:inline-flex;margin-bottom:8px;">⏳ 캐릭터 생성 대기 중</div>`;
+
+  const emailDisplay=s.email?
+    `<div class="student-email-display">📧 ${s.email}</div>`:
+    `<div class="student-email-display" style="color:var(--text-muted);">📧 이메일 미입력</div>`;
+
+  let actionBtns=`<div class="student-actions">`;
+  if(!s.characterCreated) actionBtns+=`<button class="btn btn-outline btn-sm" onclick="alert('캐릭터 생성 초대가 발송되었습니다!')">📧 캐릭터 초대</button>`;
+  actionBtns+=`<button class="btn btn-outline btn-sm" onclick="navigateTo('tests')">📮 테스트 보내기</button>`;
+  actionBtns+=`</div>`;
+
   inner.innerHTML=`
     <div class="dex-avatar-wrap">
-      <div style="display:flex;justify-content:center;margin-bottom:12px;">${getPixelCharHTML(idx,6)}</div>
+      ${avatar}
       <div class="dex-name">${s.name}</div>
       <div class="dex-meta">
         <span class="dex-evo-badge evo-${s.evo}">${evoLabels[s.evo]}</span>
         <span style="color:var(--text-muted);">No.${String(idx+1).padStart(3,'0')}</span>
       </div>
     </div>
+    ${emailDisplay}
+    ${actionBtns}
     <div class="dex-tags">${tags}</div>
     <div class="dex-dots">${dots}</div>
     <div class="dex-section">📋 제출한 테스트</div>
@@ -978,9 +1091,13 @@ function getCompat(a,b){
 }
 const surveyEdges=[[0,1,3],[0,3,4],[0,6,5],[1,3,3],[1,7,2],[3,6,4],[4,0,2],[4,7,3],[6,7,3]];
 const compatEdges=[];
-for(let i=0;i<students.length;i++)for(let j=i+1;j<students.length;j++){
-  const c=getCompat(students[i].mbti,students[j].mbti);
-  if(c>0)compatEdges.push([i,j,c]);
+function buildCompatEdges(){
+  const sts=getStudents();const edges=[];
+  for(let i=0;i<sts.length;i++)for(let j=i+1;j<sts.length;j++){
+    const c=getCompat(sts[i].mbti,sts[j].mbti);
+    if(c>0)edges.push([i,j,c]);
+  }
+  return edges;
 }
 
 function switchRelTab(el,mode){
@@ -997,6 +1114,7 @@ function renderGraph(mode){
     {name:'정하윤',x:480,y:180,r:15,ne:false},{name:'윤재원',x:120,y:380,r:11,ne:true},
     {name:'강소희',x:390,y:280,r:21,ne:false},{name:'임준혁',x:550,y:260,r:17,ne:false}
   ];
+  const compatEdges=buildCompatEdges();
   let edges=mode==='survey'?surveyEdges:mode==='compat'?compatEdges:[...compatEdges,...surveyEdges.map(([a,b,s])=>[a,b,s])];
   // dedupe combined
   if(mode==='combined'){
@@ -1026,7 +1144,7 @@ function hideTip(){document.getElementById('graphTooltip').style.display='none';
 function generateGroups(){
   const count=parseInt(document.getElementById('groupCount').value)||2;
   const isAI=document.getElementById('groupMethod').value==='🤖 AI 추천';
-  const sh=[...students].sort(()=>Math.random()-.5);
+  const sh=[...getStudents()].sort(()=>Math.random()-.5);
   const groups=Array.from({length:count},()=>[]);
   sh.forEach((s,i)=>groups[i%count].push(s));
   const colors=['gc-1','gc-2','gc-3','gc-4'];
@@ -1056,7 +1174,7 @@ function generateSeating(){
   const rows=parseInt(document.getElementById('seatRows').value)||4;
   const cols=parseInt(document.getElementById('seatCols').value)||4;
   const isAI=document.getElementById('seatMethod').value==='🤖 AI 추천';
-  const sh=[...students].sort(()=>Math.random()-.5);
+  const sh=[...getStudents()].sort(()=>Math.random()-.5);
   let html=`<div class="classroom"><div class="blackboard">칠 판</div><div class="seat-grid" style="grid-template-columns:repeat(${cols},1fr);">`;
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const idx=r*cols+c;if(idx<sh.length){const s=sh[idx];html+=`<div class="seat"><div class="seat-name">${s.name}</div><div class="seat-type">${s.mbti||'미완료'}</div></div>`;}else html+=`<div class="seat empty"><div class="seat-name">빈 자리</div><div class="seat-type">-</div></div>`;}
   html+='</div></div>';document.getElementById('seatingResult').innerHTML=html;
@@ -1076,7 +1194,7 @@ function generateSeating(){
 
 // === MANITO ===
 function generateManito(){
-  const sh=[...students].sort(()=>Math.random()-.5);
+  const sh=[...getStudents()].sort(()=>Math.random()-.5);
   let html='<div class="manito-results">';
   const pairs=[];
   sh.forEach((s,i)=>{const target=sh[(i+1)%sh.length];pairs.push({from:s,to:target});
@@ -1193,18 +1311,105 @@ function saveCharacter(){
 }
 
 // === PROFESSOR BANNER ===
-const profMessages=[
-  '오늘도 학생들을 관찰해볼까요? 현재 <strong>28명</strong> 중 <strong>8명</strong>이 완전 진화했어요! 🎉',
-  '새 테스트를 보내서 학생들의 카드를 진화시켜보세요! 📮',
-  '아직 테스트를 안 한 학생이 있어요. 한번 확인해볼까요? 🔍',
-  '학생 카드를 클릭하면 자세한 정보를 볼 수 있어요! 📱',
-];
+function getProfMessages(){
+  const sts=getStudents();
+  const total=sts.length;
+  const full=sts.filter(s=>s.evo==='full').length;
+  const notTested=sts.filter(s=>s.tests===0).length;
+  return[
+    `오늘도 학생들을 관찰해볼까요? 현재 <strong>${total}명</strong> 중 <strong>${full}명</strong>이 완전 진화했어요! 🎉`,
+    '새 테스트를 보내서 학생들의 카드를 진화시켜보세요! 📮',
+    notTested>0?`아직 테스트를 안 한 학생이 <strong>${notTested}명</strong> 있어요. 확인해볼까요? 🔍`:'모든 학생이 최소 1개 테스트를 완료했어요! 👏',
+    '학생 카드를 클릭하면 자세한 정보를 볼 수 있어요! 📱',
+  ];
+}
 function renderProfBanner(){
   const el=document.getElementById('profChar');
   el.innerHTML='';
   el.appendChild(drawCustomChar(myChar,5));
-  document.getElementById('profMsg').innerHTML=profMessages[Math.floor(Math.random()*profMessages.length)];
+  const msgs=getProfMessages();
+  document.getElementById('profMsg').innerHTML=msgs[Math.floor(Math.random()*msgs.length)];
 }
+
+// === CLASS SWITCHER ===
+function toggleClassSwitcher(e){
+  e.stopPropagation();
+  const pop=document.getElementById('classPopover');
+  pop.classList.toggle('open');
+  renderClassPopover();
+}
+function renderClassPopover(){
+  const pop=document.getElementById('classPopover');
+  let html='';
+  classes.forEach((c,i)=>{
+    const active=i===currentClassIdx?' active':'';
+    const check=i===currentClassIdx?'✅':'';
+    html+=`<div class="class-pop-item${active}" onclick="switchClass(${i})"><span class="check">${check}</span>${c.label}<span class="count">${c.students.length}명</span></div>`;
+  });
+  html+=`<div class="class-pop-add" onclick="alert('학급 추가 기능은 준비 중입니다.')">➕ 학급 추가</div>`;
+  pop.innerHTML=html;
+}
+function switchClass(idx){
+  currentClassIdx=idx;
+  selectedStudent=null;
+  document.getElementById('classPopover').classList.remove('open');
+  // Update labels
+  const cls=classes[idx];
+  document.getElementById('classLabel').innerHTML=`📚 ${cls.label} <span class="arrow">▼</span>`;
+  document.getElementById('dexClassLabel').textContent=`${cls.label} · ${cls.students.length}명`;
+  document.getElementById('dashTitle').textContent=`${cls.label} 도감`;
+  // Show dashboard, hide detail
+  document.getElementById('dexDashboard').style.display='';
+  document.getElementById('dexCardFrame').className='dex-card-frame';
+  // Refresh
+  updateDashStats();
+  renderDexGrid();
+  renderProfBanner();
+}
+document.addEventListener('click',()=>{document.getElementById('classPopover').classList.remove('open');});
+
+// === DASHBOARD STATS ===
+function updateDashStats(){
+  const sts=getStudents();
+  const total=sts.length;
+  const tested=sts.filter(s=>s.tests>0).length;
+  const rate=total?Math.round(tested/total*100):0;
+  const full=sts.filter(s=>s.evo==='full').length;
+  const charCreated=sts.filter(s=>s.characterCreated).length;
+  document.getElementById('dashStats').innerHTML=`
+    <div class="dex-stat-card"><div class="dex-stat-icon">👥</div><div class="dex-stat-value">${total}</div><div class="dex-stat-label">총 학생 수</div></div>
+    <div class="dex-stat-card"><div class="dex-stat-icon">📝</div><div class="dex-stat-value">${rate}%</div><div class="dex-stat-label">테스트 참여율</div></div>
+    <div class="dex-stat-card"><div class="dex-stat-icon">⭐</div><div class="dex-stat-value">${full}</div><div class="dex-stat-label">완전 진화 카드</div></div>
+    <div class="dex-stat-card"><div class="dex-stat-icon">🎨</div><div class="dex-stat-value">${charCreated}/${total}</div><div class="dex-stat-label">캐릭터 생성</div></div>`;
+}
+
+// === ROSTER MODAL ===
+function openRosterModal(){
+  const cls=classes[currentClassIdx];
+  document.getElementById('rosterModalName').innerHTML=`📋 ${cls.label} 학급 관리`;
+  const sts=cls.students;
+  let rows='';
+  sts.forEach((s,i)=>{
+    const emailStr=s.email?`<span class="roster-email">${s.email}</span>`:`<span class="roster-email empty">미입력</span>`;
+    const charStatus=s.characterCreated?`<span class="char-badge char-badge-created">🎨 완료</span>`:
+      s.inviteSent?`<span class="char-badge char-badge-pending">⏳ 대기</span>`:`<span class="char-badge char-badge-pending">미초대</span>`;
+    const action=s.characterCreated?`<button class="roster-action" title="편집" onclick="alert('편집 기능은 준비 중입니다.')">✏️</button>`:
+      `<button class="roster-action" title="초대 보내기" onclick="alert('${s.name}에게 캐릭터 초대를 보냈습니다!')">📧</button>`;
+    rows+=`<tr><td style="font-weight:600;">${s.name}</td><td>${emailStr}</td><td>${charStatus}</td><td>${action}</td></tr>`;
+  });
+  document.getElementById('rosterModalBody').innerHTML=`
+    <table class="roster-table">
+      <thead><tr><th>이름</th><th>이메일 (선택)</th><th>캐릭터</th><th>액션</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-outline btn-sm" onclick="alert('학생 추가 기능은 준비 중입니다.')">➕ 학생 추가</button>
+      <button class="btn btn-outline btn-sm" onclick="alert('캐릭터 미생성 학생에게 일괄 초대를 보냈습니다!')">📧 일괄 초대</button>
+      <button class="btn btn-outline btn-sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://student-dex.app/join/ABCD-3202');this.textContent='✓ 복사됨';setTimeout(()=>this.textContent='🔗 링크 복사',1500)">🔗 링크 복사</button>
+    </div>`;
+  document.getElementById('rosterModalOverlay').classList.add('open');
+}
+function closeRosterModal(){document.getElementById('rosterModalOverlay').classList.remove('open');}
 
 // === INIT ===
 renderDexGrid();
@@ -1214,6 +1419,7 @@ generateSeating();
 generateManito();
 initCharCreator();
 renderProfBanner();
+updateDashStats();
 </script>
 </body>
 </html>
